@@ -1,0 +1,314 @@
+# Server First 2 – Konzept
+
+Lebendiges Dokument: alle Regeln und Inhalte. Der feste Rahmen steht in `VISION.md`.
+Abschnitte mit **(Entwurf)** sind Inhalts-Vorschläge des Lead Designers und warten auf die Prüfung durch den Produkt-Chef.
+Alle Zahlen sind **Startwerte**; sie stehen später in `src/data/` und werden mit dem Saison-Bot gemessen.
+
+---
+
+## 1. Grundregeln
+
+- **Motor = Raid + steigende Zahlen + EP-Balken.** **Lack = wholesome Ton**, nur in Texten, Grafik, Sounds.
+- **Prüffrage:** Stärkt es den Raid oder lässt es eine Zahl sichtbar steigen? Wenn nein: nicht rein.
+- **Höchstens 5 Kern-Systeme:** Helden, Dungeons, Raid, Beute, Saison und Liga.
+- **Jede Wahl braucht Vor- und Nachteile.**
+- **Keine Strafe, nur weniger Belohnung.** Während einer Saison geht nie etwas verloren.
+
+---
+
+## 2. Zeit: Tag, Woche, Saison
+
+- **1 Tag = 1 Runde.** Ablauf: Gilden-Chat lesen → Gruppen aufstellen → „Tag beenden“ → Kämpfe als Szene
+  (Wahl: Alle / Nur Bosse / Keine, Tempo 1x/2x/4x) → Tagesabschluss mit Kisten, EP-Balken, Level-Ups → Ausblick auf morgen.
+- **Woche:** Mo–Fr Dungeons, Sa + So Raid, Montag Rangliste im Ticker.
+- **Saison:** feste **6 Wochen = 42 Tage**. Tag 1 ist ein Montag. Wer früh fertig ist, kann zur Abschlussfeier vorspulen.
+- Es gibt keine Spieluhr: alles passiert in `Game.endDay()`.
+
+---
+
+## 3. Helden
+
+### 3.1 Werte
+- **Leben**, **Kraft** (Schaden bzw. Heilung), **Rüstung**.
+- **Level 1–20** pro Saison, Max-Level etwa in Woche 4. Danach zählen Item-Level und Raid.
+- **Seltenheit** der Helden: Grün, Blau, Lila, Orange. Sie erhöht nur die Grundwerte.
+- **Level-Up-Wahl** „1 aus 3“ auf Level 5, 10, 15, 20 (z.B. „+10 % Kraft“, „Konter wirkt stärker“, „+15 % Leben“). Dazwischen steigen nur Werte.
+- Die große, sichtbare Zahl ist das **Item-Level des Helden** (Durchschnitt seiner 3 Items).
+
+### 3.2 Gruppe und Kader
+- **Gruppe = 5:** 1 Tank, 1 Heiler, 3 Schaden. **Raid = 10** (2 Gruppen).
+- **Kader:** Start mit 5 Helden, höchstens **12**.
+- **Tagesaufgabe:** Dungeon (in einer Gruppe) oder **Training** (automatisch für alle ohne Gruppe, ca. 30 % der Dungeon-EP). Am Wochenende ist der Raid die einzige Aufgabe.
+
+### 3.3 Bewerber (Entwurf)
+- Jeden **Montag** erscheinen 3 Bewerber (zufällige Klasse aus den freigeschalteten, Seltenheit nach Gildenlevel).
+- Aufnehmen kostet nichts, solange der Kader unter 12 ist. Nicht genommene Bewerber gehen am Sonntag.
+- Neue Helden starten auf dem Level des schwächsten Helden im Kader minus 2 (sie holen schnell auf).
+
+### 3.4 Stimmung
+- Ein **Gesicht mit 3 Stufen** (😊 😐 😢), keine sichtbare Zahl.
+- **Sinkt:** am Raid-Tag nicht dabei („auf der Bank“), bei Raid-Beute leer ausgegangen, 3 Tage am Stück nur Training.
+- **Steigt:** Boss-Kill, Beute bekommen, Level-Up-Wahl.
+- **Folge:** Wer am Saisonende 😢 ist, kann kein Veteran werden und verabschiedet sich lieb. Während der Saison geht niemand.
+
+### 3.5 Die Helden sind Spieler
+- Spielernamen wie „Heilomat“, „xXSchattenXx“, „BrokkLP“, „OmaGerda“, „Kaffeetank“ (Liste in `src/data/`).
+- Jeder hat eine kleine Persönlichkeit, die nur in Chat-Texten auftaucht (z.B. „Frühaufsteher“, „Theorycrafter“, „bringt immer Kuchen mit“).
+
+---
+
+## 4. Klassen und Konter
+
+### 4.1 Die 4 Konter
+| Konter | Gegen-Mechanik (Boss) | Ohne Konter |
+|---|---|---|
+| **Unterbrechen** | Boss wirkt einen großen Zauber | Zauber trifft die ganze Gruppe |
+| **Fluch lösen** | Fluch auf einem Helden, Schaden über Zeit | Fluch springt weiter |
+| **Panzer brechen** | Boss wird fast unverwundbar | Kampf dauert lange, Boss wird wütend |
+| **Wutanfall dämpfen** | Boss macht kurz viel mehr Schaden | Tank bzw. Gruppe nimmt viel Schaden |
+
+**Wichtig:** Eine Mechanik ohne Konter macht den Kampf **schwerer, nicht unmöglich**. Mit mehr Item-Level oder der passenden Taktik geht es auch ohne.
+Gast-Spieler haben keinen Konter.
+
+### 4.2 Die 8 Klassen
+Jede Klasse hat 3 Fähigkeiten: Grundangriff bzw. Grundheilung, eine starke Fähigkeit mit Abklingzeit, ihren Konter. **(Fähigkeiten: Entwurf)**
+
+| Klasse | Rolle | Grundfähigkeit | Starke Fähigkeit | Konter |
+|---|---|---|---|---|
+| 🛡️ Wächter | Tank | Schildschlag | **Bollwerk:** 2 Runden −40 % Schaden | **Schildstoß** (Unterbrechen) |
+| 🐻 Bärenhüter | Tank | Prankenhieb | **Dickes Fell:** viel Leben, heilt sich leicht | **Tatzenbrecher** (Panzer brechen) |
+| ✨ Priesterin | Heiler | Lichtfunke (ein Ziel) | **Segenskreis:** heilt die ganze Gruppe | **Läuterung** (Fluch lösen) |
+| 🌿 Schamane | Heiler | Quellwasser (ein Ziel) | **Sanfter Regen:** Heilung über Zeit für alle | **Ruhetrommel** (Wutanfall dämpfen) |
+| 🗡️ Schurke | Nahkampf | Dolchstich | **Schattenwirbel:** großer Treffer | **Kniekehlentritt** (Unterbrechen) |
+| 🪓 Berserker | Nahkampf | Axthieb | **Wirbelsturm:** trifft alle Gegner | **Rüstungsspalter** (Panzer brechen) |
+| 🔮 Magier | Fernkampf | Feuerball | **Meteor:** sehr großer Treffer, lange Abklingzeit | **Bannkreis** (Fluch lösen) |
+| 🏹 Jägerin | Fernkampf | Pfeilschuss | **Pfeilhagel:** trifft alle Gegner | **Beruhigungspfeil** (Wutanfall dämpfen) |
+
+Vor- und Nachteile (Entwurf): Wächter hält Spitzen besser aus, Bärenhüter hält länger durch. Priesterin heilt stark und schnell, Schamane gleichmäßig.
+Schurke und Magier sind stark gegen einzelne Ziele (Bosse), Berserker und Jägerin gegen viele (Trash, Diener).
+
+### 4.3 Freischaltung
+- **Start:** Wächter, Priesterin, Schurke, Magier (Konter: Unterbrechen, Fluch lösen).
+- **Version 1:** Berserker (Gildenlevel 3), Schamane (Gildenlevel 6).
+- **Mit der Gold-Liga:** Bärenhüter, Jägerin.
+
+---
+
+## 5. Ausrüstung und Beute
+
+### 5.1 Items
+- **3 Plätze:** Waffe, Rüstung, Schmuck.
+- **Item-Level** = Hauptwert. **Seltenheit** Grau → Weiß → Grün → Blau → Lila → Orange bestimmt das Item-Level-Plus und 0–2 Zusatzwerte (Krit, Tempo, Leben).
+- **Kein Inventar.** Ein ersetztes Item wird automatisch **an einen Gast-Spieler verschenkt** und bringt ein wenig Gilden-EP.
+
+### 5.2 Dungeon-Kisten
+- Jeder Dungeon-Run bringt **eine Kiste** (Öffnen mit Animation und Sound).
+- Das Item geht **automatisch an den Helden mit dem größten Upgrade**. Ist es für niemanden ein Upgrade, wird es verschenkt (Gilden-EP).
+- **Pity:** Nach einer Reihe Kisten ohne Blau oder besser ist die nächste garantiert mindestens Blau (Zahlen in `src/data/`).
+
+### 5.3 Raid-Beute
+- Jeder Raid-Boss lässt **„1 aus 3“** fallen. Jede Karte zeigt, für wen sie das größte Upgrade ist („+12 Item-Level für Heilomat“).
+- **Ein Klick** vergibt Item und Empfänger. Wer etwas wollte und leer ausgeht, verliert etwas Stimmung.
+- Orange gibt es nur im Raid.
+
+---
+
+## 6. Dungeons (Entwurf)
+
+4 Dungeons pro Bronze-Saison. Jeder hat eine Konter-Mechanik als Schwerpunkt und geht auf, sobald der Boss des vorigen einmal gelegt ist.
+Aufbau: 2–3 Trash-Begegnungen + 1 Boss. Eine Gruppe pro Dungeon und Tag.
+
+| # | Dungeon | Level | Schwerpunkt | Boss |
+|---|---|---|---|---|
+| 1 | **Die Moosgrotte** | 1–5 | Unterbrechen | **Pilzmutter Morla:** wirkt Schlafsporen |
+| 2 | **Der Flüsterwald** | 5–10 | Fluch lösen | **Der alte Weidenmann:** verflucht mit Dornenranken |
+| 3 | **Der stille Steinbruch** | 10–15 | Panzer brechen | **Granitwächter Bruno:** wird zu Stein |
+| 4 | **Der Glutgarten** | 15–20 | Wutanfall dämpfen | **Feuersalamander Zisch:** bekommt Hitzeanfälle |
+
+Die Reihenfolge ist Absicht: Die ersten beiden Mechaniken kann die Startgruppe kontern, die letzten beiden erst mit freigeschalteten Klassen. In der ersten Saison sind Dungeon 3 und 4 deshalb spürbar schwerer.
+
+Bosse sind **Prüfungen, keine Bösewichte**: Nach dem Sieg gibt es einen Handschlag, keinen Tod. („Morla nickt anerkennend und zieht sich in ihr Moos zurück.“)
+
+---
+
+## 7. Raid
+
+### 7.1 Regeln
+- **10 Spieler** (2 Gruppen à 5). Ab Woche 1 möglich: Freie Plätze füllen **Gast-Spieler** (ca. 70 % Stärke, kein Konter), die sichtbar ersetzt werden, sobald ein eigener Held auf die Position passt.
+- **Wochen-Sperre:** Samstag und Sonntag kämpft der Raid vom ersten lebenden Boss bis zum ersten Wipe. Gelegte Bosse bleiben bis Montag tot, dann müssen sie erneut gelegt werden (schneller, wieder Beute).
+- **Boss-Balken:** Der beste Versuch wird in Prozent gespeichert. Ein Wipe ist sichtbarer Fortschritt („Fast! Noch 12 %“).
+- **Lernen durch Wipes:** Mechaniken eines neuen Bosses sind „???“. Jeder Wipe deckt eine auf.
+- **Boss-Taktik:** vor jedem Boss 1 aus 2–3:
+  - **Vorsichtig:** −20 % erhaltener Schaden, −15 % eigener Schaden (der Boss wird eher wütend)
+  - **Alles rein:** +20 % eigener Schaden, +20 % erhaltener Schaden
+  - **Boss-eigene Taktik:** erst nach einem Wipe sichtbar, entschärft eine Mechanik dieses Bosses
+
+### 7.2 Raid in Version 1: „Die Wolkenzitadelle“ (Entwurf)
+| # | Boss | Prüft | Boss-eigene Taktik |
+|---|---|---|---|
+| 1 | **Torhüter Brumm** (gutmütiger Steinriese) | Panzer brechen | „An den Rissen ansetzen“ |
+| 2 | **Die Sturmzwillinge** | Unterbrechen (zwei Zauberer gleichzeitig) | „Einer nach dem anderen“ |
+| 3 | **Mutter Nebelmotte** | Fluch lösen | „Laternen anzünden“ |
+| 4 | **Küchenmeister Grummel** | Wutanfall dämpfen | „Ofen abkühlen lassen“ |
+| 5 | **Die Uhrwerk-Königin** | Unterbrechen + Panzer brechen | „Im Takt bleiben“ |
+| 6 | **Aurelion, der alte Wolkendrache** | alle 4, in Phasen | „Den Drachen ehren“ |
+
+Aurelion ist das Saison-Finale: Er prüft, ob eine Gilde würdig ist, und verneigt sich nach dem Sieg.
+Später (ab Silber) kommen weitere Bosse in einen Pool, aus dem jede Saison 6 gezogen werden.
+
+---
+
+## 8. Saison und Liga
+
+### 8.1 Rivalen (Entwurf)
+- **4 Rivalen-Gilden pro Server**, aus einem Pool, mit fester Persönlichkeit (Tempo, Glück). Je höher die Liga, desto stärker.
+- Rangliste jeden Montag, Kills sofort im Ticker, mit Glückwünschen an dich und untereinander.
+- Pool: **Eisenfaust** (die Top Dogs, ehrgeizig, aber fair), **Die Kuchenkrieger** (gemütlich, Glückspilze),
+  **Mondlicht** (beständig), **Nordwind** (sprunghaft), **Die Spätschicht** (stark am Wochenende), **Funkenflug** (junge Gilde, wird schnell besser).
+
+### 8.2 Ligen
+| Liga | Rivalen | Realistisches Ziel |
+|---|---|---|
+| 🥉 Bronze | Gilden, die oft wipen | Den Endboss überhaupt legen |
+| 🥈 Silber | solide Gilden | Top 3 |
+| 🥇 Gold | ehrgeizige Gilden | Server First |
+| 💎 Legendär | die Top Dogs | World First (Finale des Spiels) |
+
+- **Top 2 am Saisonende** = Einladung in die nächste Liga, sofern das Gildenlevel sie freigeschaltet hat. Es gibt keinen Abstieg.
+- Die Liga ist die Schwierigkeit. Es gibt keinen zusätzlichen Schwierigkeits-Regler.
+
+### 8.3 Server-Regel (Entwurf)
+Jede Saison hat eine zufällige Server-Regel, möglichst mit Vor- und Nachteil:
+- **Doppelte-EP-Wochenende:** Raid-Tage geben doppelte EP
+- **Glückssträhne:** Kisten seltener, aber Bosse haben +10 % Leben
+- **Wilde Bosse:** Wutanfälle öfter, dafür bessere Raid-Beute
+- **Talentflut:** 4 statt 3 Bewerber pro Woche
+- **Ruhiger Server:** Rivalen langsamer, aber weniger Gilden-EP
+- **Schnelles Leveln:** +50 % EP, Item-Level wird früher zum Engpass
+
+### 8.4 Saisonende
+Die Abschlussfeier in dieser Reihenfolge: Platzierung → Gilden-EP-Balken füllt sich, Freischaltungen → liebe Abschiede → Veteranen wählen → Aufstieg ja oder nein → Gründungs-Bonus 1 aus 3 → neue Saison.
+
+---
+
+## 9. Meta: was über die Saisons bleibt
+
+**Jede Saison frisch:** Level aller Helden (auch Veteranen), Ausrüstung, Raid-Fortschritt, Fortschritt der Rivalen, Bewerber.
+
+### 9.1 Gildenlevel
+Die einzige Meta-Zahl, ein EP-Balken (keine Währung). Gilden-EP gibt es **immer**, auch in einer schlechten Saison, für:
+jeden Raid-Boss (beim ersten Mal doppelt), die Platzierung, einen Server First, „Erstes Mal“-Momente (erstes Orange, erster Held auf Level 20 …),
+verschenkte Items.
+
+### 9.2 Veteranen
+- Am Saisonende **1 bis 4 Helden behalten** (Plätze nach Gildenlevel). Nicht möglich bei Stimmung 😢.
+- Sie behalten Name, Klasse, Seltenheit und Persönlichkeit, starten aber auf Level 1 ohne Ausrüstung.
+- Pro überstandener Saison ein **Stern ★**: +25 % EP und +2 % Werte pro Stern (höchstens 5 Sterne).
+
+### 9.3 Freischaltungen (Entwurf)
+| Gildenlevel | Freischaltung |
+|---|---|
+| 1 | 4 Start-Klassen, 1 Veteranen-Platz |
+| 2 | Gründungs-Bonus wählbar |
+| 3 | Klasse **Berserker** |
+| 4 | Weitere Server-Regeln im Pool |
+| 5 | 2. Veteranen-Platz |
+| 6 | Klasse **Schamane** |
+| 7 | Bewerber öfter Blau |
+| 8 | Kisten-Pity greift früher |
+| 9 | Weitere Gründungs-Boni |
+| 10 | **Silber-Liga möglich** (Ende Version 1) |
+| 12 | 3. Veteranen-Platz |
+| 15 | **Gold-Liga möglich**, Klassen **Bärenhüter** und **Jägerin** |
+| 18 | 4. Veteranen-Platz |
+| 20 | **Legendär-Liga möglich**: World First |
+
+### 9.4 Gründungs-Bonus (Entwurf)
+Zu Saisonbeginn 1 aus 3:
+- **Talentschmiede:** ein Bewerber in Woche 1 ist garantiert Lila
+- **Eingespielt:** Veteranen starten auf Level 5
+- **Volle Bude:** Start mit 7 statt 5 Helden
+- **Frühstarter:** Dungeon 2 ist von Anfang an offen
+- **Treue Gäste:** Gast-Spieler haben 85 % statt 70 % Stärke
+- **Glückskiste:** Die erste Raid-Beute enthält garantiert ein Orange
+
+### 9.5 Chronik
+Reine Anzeige: Saison-Ergebnisse, Pokale, ehemalige Helden mit kleinen Erinnerungen („Saison 3: Kaffeetank hielt den Drachen 4 Minuten allein.“).
+
+**Bewusst nicht:** Meta-Skillbaum, zweite Währung, große Werte-Boni, Grind-Zwang, Freischaltungen, die ein neues System brauchen.
+Ziel: etwa 15–20 Saisons bis zum Finale.
+
+---
+
+## 10. Ton und Gilden-Chat (Entwurf)
+
+- **Tutorial ohne System:** **OmaGerda** (Priesterin der Startgruppe, die älteste Spielerin der Gilde) erklärt in den ersten Tagen im Chat, was zu tun ist. Info-Blasen (ⓘ) erklären Begriffe.
+- **Chat-Beispiele:** „Kaffeetank: bin heute etwas später, Kind hat Fieber 🤒“ · „Heilomat: WIR HABEN BRUMM GELEGT 😭🎉“ ·
+  „Eisenfaust: GG! Glückwunsch zum ersten Kill, ihr seid auf einem guten Weg 💪“
+- **Wipe-Texte:** freundlich und mit Fortschritt („Fast! Noch 12 %. Jetzt wissen wir: Sie hat eine Nebelphase!“).
+- **Abschiede:** „xXSchattenXx: war eine schöne Saison mit euch ❤️ vielleicht sieht man sich wieder“
+
+---
+
+## 11. Aussehen
+
+- **„Cozy Pixel“:** warme, helle Farben (Creme, Holz, sattes Grün, Sonnengelb), runde weiche Karten, runde Pixel-Schrift für Überschriften, gut lesbare Textschrift.
+- Seltenheits-Farben leuchten auch auf hellem Grund.
+- **Grafik:** zuerst kostenlose CC0-Pixel-Art-Pakete (z.B. Kenney) in einheitlichem Stil, später ein gekauftes Paket mit Charakter-Animationen. Vorerst keine KI-Grafik.
+- **Sounds:** weiche CC0-Sounds, Fanfare beim Level-Up und Kill, Kisten-Öffnen mit Spannung.
+- **Handy zuerst** (Hochformat, ca. 390 px), danach PC.
+- Farben nur über CSS-Variablen.
+
+---
+
+## 12. Technik
+
+- **TypeScript (streng) + Vite + Svelte** (Bildschirme) **+ PixiJS** (nur die Kampf-Szene) **+ Vitest**.
+- Kampf-Simulator **neu und klein**, nur die Ideen aus Teil 1 (Rundenablauf, Konter, „Woran es lag“).
+- Ordner: `src/core`, `src/systems`, `src/data`, `src/ui`, `src/scene`, `tests`, `tools`.
+- **CI** bei jedem Pull Request: strenges `tsc`, Vitest, ESLint, keine Datei über 250 Zeilen, die Logik importiert nie UI oder Szene.
+- **Speichern:** ein Spielstand im Browser, automatisch nach jedem Tag; Meta (Gildenlevel, Chronik) getrennt gespeichert.
+- **Balancing-Bot** von Anfang an: spielt eine ganze Saison ohne Oberfläche und misst Kill-Tage und Platzierung.
+- **Sprache:** nur Deutsch, alle Texte aber in `src/data/texts.ts` (Englisch später möglich).
+- **Veröffentlichung:** GitHub Pages aus `main` (Repo ist öffentlich).
+
+---
+
+## 13. Arbeitsweise mit KI-Agenten
+
+- **Rollen:** Produkt-Chef (Mensch), Architekt + Lead Designer (Claude), Entwickler-Agent (OpenCode), Türsteher (GitHub Actions). Details in `AGENTS.md`.
+- **Tickets** als GitHub Issues mit Vorlage (Ziel, Dateien, Schnittstelle, „Fertig wenn“, „Nicht“), klein: eine Datei bzw. ein Konzept.
+- **Test zuerst:** Claude schreibt für Logik-Tickets vorher Typen und Tests. Bei UI-Tickets gelten Screenshot und Spieltest.
+- **Ablauf:** pro Ticket ein Zweig und ein Pull Request nach `main`, CI-Grün + Review durch Claude + Merge durch den Produkt-Chef, Squash-Merge, kein Auto-Merge.
+- **Automatisierung in Stufen:** zuerst von Hand (Ticket in OpenCode kopieren), nach 3–5 Tickets über GitHub.
+- **Agent:** zuerst genau einer, „Entwickler“. **Modell: DeepSeek über OpenRouter**, **V4 Flash** als Standard, **V4 Pro**, wenn Flash zweimal scheitert oder das Ticket das Label `schwer` hat. Ausgaben-Limit ca. 20 €/Monat.
+- **Regeln:** `AGENTS.md` ist die einzige Regelquelle, `CLAUDE.md` bindet sie ein.
+
+---
+
+## 14. Fahrplan
+
+1. **Projektgerüst:** Vite, TypeScript, Svelte, Vitest, ESLint, CI, GitHub Pages, OpenCode-Konfiguration
+2. **Vertical Slice (eine Woche):** 4 Klassen, 1 Dungeon, 1 Raid-Boss, Kisten, EP-Balken, Kampf-Szene, Cozy-Aussehen. Ohne Meta, Rivalen, Stimmung.
+3. **Volle Bronze-Saison:** 4 Dungeons, 6 Raid-Bosse, Rivalen, Stimmung, Saisonende
+4. **Meta:** Gildenlevel, Veteranen, Freischaltungen, Chronik
+5. **Version 1:** Silber-Liga, 6 Klassen, Feinschliff, Veröffentlichung
+
+---
+
+## 15. Übernommen aus Teil 1 und gestrichen
+
+**Übernommen (Ideen, nicht Code):** Tag als Runde, Kampf als Szene, Tagesabschluss mit EP-Balken und Fanfare, Konter, „Woran es lag“,
+Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `data/`, eigene Random-Klasse, Tests, Simulations-Werkzeuge.
+
+**Gestrichen:** Werkstätten, Forschung, Verbessern, Händler und Vorräte, Loot Council als Bildschirm, Gold, Inventar, Gebäude-Wirtschaft,
+15 → 8 Klassen, Talentbäume, Klassen-Sets, Verletzungen, Tutorial-System, zwei Sprachen.
+
+---
+
+## Entscheidungs-Protokoll
+
+- **2026-12-07 – Design-Interview (Runden 1–8):** Nach Abschluss von Teil 1 „Gildenmanager“ wurde das Spiel neu gedacht:
+  Saisons statt einer langen Kampagne, Helden sind Spieler, wholesome Ton, Raid als Motor, Gold und Inventar gestrichen,
+  Web statt Godot, Arbeit mit KI-Agenten (DeepSeek über OpenCode). Ergebnis ist dieses Konzept.
+  Offen zur Prüfung: alle Abschnitte mit **(Entwurf)**.
