@@ -149,3 +149,14 @@ Zufall über eine eigene Random-Klasse, Tests, Simulations-Werkzeuge für das Ba
 | Speichern | Ein Spielstand im Browser, automatisch nach jedem Tag; Meta (Gildenlevel, Chronik) getrennt gespeichert |
 | Balancing-Bot | Von Anfang an: spielt eine ganze Saison ohne Oberfläche, misst Kill-Tage und Platzierung |
 | Vertical Slice | 1 Woche: 4 Klassen, 1 Dungeon, 1 Raid-Boss, Kisten, EP-Balken, Kampf-Szene, Cozy-Aussehen; ohne Meta, Rivalen, Stimmung |
+
+## Entschieden in Runde 8
+
+| Thema | Entscheidung |
+|---|---|
+| Tutorial | Kein eigenes System: ein freundliches Gildenmitglied erklärt in den ersten Tagen per Gilden-Chat, Info-Blasen (ⓘ) erklären Begriffe |
+| Szenen | Beim „Tag beenden“: Alle / Nur Bosse / Keine, Tempo 1x/2x/4x |
+| Dokumente | `VISION.md` (eine Seite, fest), `KONZEPT.md` (lebendig, mit Entscheidungs-Protokoll), `AGENTS.md` (Regeln für alle Modelle), `CLAUDE.md` (bindet nur `AGENTS.md` ein); `ENTSCHEIDUNGEN.md` geht im Konzept auf |
+| Ablauf im Repo | Pro Ticket ein Zweig + Pull Request nach `main`, Squash-Merge; GitHub Pages veröffentlicht `main`; `main` ist immer spielbar |
+| OpenCode-Agenten | Zuerst genau ein Agent „Entwickler“: günstiges Modell, ändert nur die Dateien aus dem Ticket, lässt Tests und `tsc` laufen |
+| Modell | DeepSeek als Entwickler-Agent in OpenCode |
