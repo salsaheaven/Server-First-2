@@ -106,3 +106,31 @@ Zufall über eine eigene Random-Klasse, Tests, Simulations-Werkzeuge für das Ba
 | Regeldatei | `AGENTS.md` ist die einzige Regelquelle, `CLAUDE.md` bindet sie nur ein |
 | Modelle | Über OpenRouter, Ausgaben-Limit ca. 20 €/Monat; konkrete Modelle werden an den ersten Tickets getestet |
 | Reihenfolge | Kein Agent schreibt Code, bevor der Entscheidungsbaum leer ist und `VISION.md`, `KONZEPT.md`, `AGENTS.md` stehen |
+
+## Entschieden in Runde 6
+
+**Die 8 Klassen** (jeder Konter: eine Tank/Heiler-Klasse + eine Schadens-Klasse; je 3 Fähigkeiten: Grundangriff bzw. Grundheilung, starke Fähigkeit mit Abklingzeit, Konter):
+
+| Klasse | Rolle | Konter |
+|---|---|---|
+| Wächter | Tank | Unterbrechen |
+| Bärenhüter | Tank | Panzer brechen |
+| Priesterin | Heiler | Fluch lösen |
+| Schamane | Heiler | Wutanfall dämpfen |
+| Schurke | Nahkampf | Unterbrechen |
+| Berserker | Nahkampf | Panzer brechen |
+| Magier | Fernkampf | Fluch lösen |
+| Jägerin | Fernkampf | Wutanfall dämpfen |
+
+| Thema | Entscheidung |
+|---|---|
+| Klassen in Version 1 | Start mit 4 Klassen (1 Tank, 1 Heiler, 2 Schaden = 2 Konter), bis Gildenlevel 10 zwei weitere (6 in Version 1), die letzten 2 mit der Gold-Liga |
+| Boss-Taktik | Jeder Raid-Boss hat 2–3 Taktiken mit Vor- und Nachteil (z.B. „Vorsichtig“, „Alles rein“, eine Boss-eigene Taktik, die erst nach einem Wipe sichtbar wird) |
+| Werte | Leben, Kraft (Schaden bzw. Heilung), Rüstung. Item = Item-Level (Hauptwert) + 0–2 Zusatzwerte je nach Seltenheit (Krit, Tempo, Leben). Große Zahl: Item-Level des Helden |
+| Dungeons | 4 Dungeons pro Bronze-Saison, steigendes Level, gehen nacheinander auf, jeder mit einer der 4 Konter-Mechaniken als Schwerpunkt |
+| Level | Max-Level 20 pro Saison, erreichbar etwa in Woche 4; danach zählen Item-Level und Raid |
+| Rivalen | 4 Rivalen-Gilden pro Server aus einem Pool, feste Persönlichkeit (Tempo, Glück), Rangliste jeden Montag, Kills sofort im Ticker (mit Glückwünschen) |
+| Projektgerüst | `src/core`, `src/systems`, `src/data`, `src/ui` (Svelte), `src/scene` (PixiJS) |
+| CI | Bei jedem Pull Request: strenges `tsc`, Vitest, ESLint, keine Datei über 250 Zeilen, Logik importiert nie UI oder Szene |
+| Grafik | Fertige Pixel-Art-Pakete: zuerst kostenlose CC0-Pakete (z.B. Kenney) in einheitlichem Stil, später ein gekauftes Paket mit Animationen; vorerst keine KI-Grafik |
+| Veröffentlichung | GitHub Pages aus `main`, Repo dafür öffentlich (seit 2026-12-07) |
