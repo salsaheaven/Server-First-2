@@ -1,0 +1,95 @@
+# Server First 2 – Entscheidungen
+
+Stand: 2026-12-07 (Design-Gespräch nach Abschluss von Teil 1 „Gildenmanager“).
+Dieses Dokument sammelt alle Entscheidungen. Daraus entstehen später `VISION.md`, `KONZEPT.md` und `CLAUDE.md`.
+
+## Pitch
+
+> Du gründest eine kleine Gilde auf einem frischen Server. Saison für Saison wächst ihr zusammen:
+> aus Fremden werden Freunde, aus der Anfänger-Gilde eine Legende, die irgendwann um den World First mitspielt.
+
+## Grundregeln
+
+- **Motor = Raid + steigende Zahlen + EP-Balken.** Dafür spielt man.
+- **Lack = wholesome Ton** (Stardew-Valley-Gefühl): keine Bösewichte, Rivalen gratulieren, Abschiede sind lieb.
+  Wholesome ist eine Regel für Texte, Grafik und Sounds, **nie ein eigenes System**.
+- **Prüffrage für jedes Feature:** Stärkt es den Raid oder lässt es eine Zahl sichtbar steigen? Wenn nein: nicht rein.
+- **Höchstens 5 Kern-Systeme.** Kommt eins dazu, fliegt eins raus.
+- **Jede Wahl braucht Vor- und Nachteile** (übernommen aus Teil 1).
+- Die Helden sind **Spieler** eines MMOs (Spielernamen, Real-Life, Gilden-Chat), humorvoll und herzlich.
+
+## Die 5 Kern-Systeme
+
+1. **Helden:** Level, EP, 3 Ausrüstungsplätze (Waffe, Rüstung, Schmuck), Klasse mit Konter-Rolle
+2. **Dungeons:** unter der Woche farmen für EP und Ausrüstung
+3. **Raid:** Wochenziel am Wochenende und Saison-Finale
+4. **Beute:** Kisten, Seltenheits-Farben Grau → Weiß → Grün → Blau → Lila → Orange, Pity, „1 aus 3“
+5. **Saison und Liga:** Rennen gegen freundliche Rivalen, Gildenlevel, wer bleibt, wer neu kommt
+
+## Entschieden
+
+| Thema | Entscheidung |
+|---|---|
+| Plattform | Web (HTML/JS-Welt), keine Godot-Engine |
+| Struktur | Roguelite: ein Durchlauf = eine **Saison** auf einem frischen Server |
+| Saisonlänge | **Feste 6 Wochen** (42 Tage, 1 Tag = 1 Runde), wer früh fertig ist, spult zur Abschlussfeier vor |
+| Wochen-Takt | Mo–Fr Dungeons, Sa/So Raid, Montag Rangliste |
+| Raid | **10er-Raid** (2 Gruppen à 5), Kader ca. 12, ein Raid pro Saison mit ca. 6–8 Bossen |
+| Erster Raid | **Ab Woche 1**, freie Plätze füllen schwache Gast-Spieler („Randoms“) |
+| Boss-Fortschritt | Balken pro Boss: bester Versuch in %, ein Wipe ist sichtbarer Fortschritt |
+| Spieler-Entscheidungen | **Aufstellung (Konter) + Boss-Taktik** (1 aus 2–3 vor einem Raid-Boss) |
+| Boss-Wissen | **Lernen durch Wipes:** Mechaniken sind anfangs „???“, jeder Wipe deckt eine auf |
+| Raid-Beute | **1 aus 3**, jede Karte zeigt, für wen sie das größte Upgrade ist, ein Klick vergibt sie |
+| Alte Items | Werden **automatisch an Gast-Spieler verschenkt** → kleine Menge Gilden-EP. Kein Inventar. |
+| Gold | **Gestrichen.** Keine Wirtschaft, kein Händler, keine Schmiede, keine Forschung, kein Verbessern. |
+| Unglück | Kein Verlust während der Saison. Unglückliche (oft Bank, leer ausgegangen) **bleiben am Saisonende nicht** als Veteran. |
+| Schlechte Saison | **Gilden-EP gibt es immer** (Boss-Kills, Level-Ups, „Erstes Mal“-Momente) |
+| Klassen/Konter | **8 Klassen, 4 Konter, je 2 Klassen pro Konter**, keine Kraftpakete |
+| Version 1 | **Bronze + Silber:** 1 Raid mit 6 Bossen, 6 Klassen, Gildenlevel bis 10, Aufstieg nach Silber |
+
+## Roguelite: was zurückgesetzt wird, was bleibt
+
+**Jede Saison frisch:** Level aller Helden (auch Veteranen), Ausrüstung, Raid-Fortschritt, Fortschritt der Rivalen, Bewerber.
+
+**Zufällig je Saison:** Bewerber, Beute „1 aus 3“, Level-Up-Wahl (1 aus 3 Boni, ersetzt Talente),
+eine **Server-Regel** (z.B. „Doppelte EP am Wochenende“), welche Raid-Bosse aus einem Pool, welche Rivalen.
+
+**Bleibt (Meta):**
+- **Gildenlevel** mit EP-Balken, die einzige Meta-Zahl (keine Währung zum Ausgeben)
+- **Veteranen:** anfangs 1, später bis 4 Helden behalten; Name, Klasse, Persönlichkeit bleiben,
+  pro überstandener Saison ein Stern ★ (+25 % EP, kleine feste Wirkung)
+- **Liga** = Schwierigkeit: Bronze → Silber → Gold → Legendär. Top 2 am Saisonende = Einladung zum Aufstieg, kein Abstieg.
+- **Freischaltungen nach Gildenlevel:** nur Dinge aus den 5 Kern-Systemen (Klassen, Veteranen-Plätze, Gründungs-Boni, Server-Regeln, Raid-Bosse, Ligen)
+- **Gründungs-Bonus** 1 aus 3 zu Saisonbeginn (z.B. Bewerber Lila garantiert, Veteranen starten auf Level 5)
+- **Chronik / Ehrenhalle:** reine Anzeige (Saison-Ergebnisse, ehemalige Helden)
+
+**Bewusst nicht:** Meta-Skillbaum, zweite Währung, reine Werte-Boni, die das Spiel trivial machen, Grind-Zwang,
+Freischaltungen, die ein neues System brauchen.
+
+Ziel: etwa 15–20 Saisons à 1–2 Stunden bis zum Finale (World First in der Legendär-Liga).
+
+## Gestrichen gegenüber Teil 1
+
+Werkstätten (Schmiede, Alchemie, Handelskontor), Gildenarchiv/Forschung, Verbessern +1 bis +10, Händler und Vorräte,
+Loot Council als eigener Bildschirm, Gold, Inventar, Gebäude-Wirtschaft, 15 → 8 Klassen, Talentbäume.
+
+## Übernommen aus Teil 1 (Ideen, nicht Code)
+
+Tag als Runde mit „Tag beenden“, Kampf als Szene, Tagesabschluss mit EP-Balken und Level-Up-Fanfare, Konter-System,
+„Woran es lag“, Seltenheits-Farben, Kisten, Pity, Rivalen-Ticker, Logik getrennt von der UI, Zahlen in `data/`,
+Zufall über eine eigene Random-Klasse, Tests, Simulations-Werkzeuge für das Balancing.
+
+## Offen (Runde 4 des Design-Interviews, jeweils mit Empfehlung)
+
+| # | Frage | Empfehlung |
+|---|---|---|
+| Q2 | Arbeitstitel | „Server First 2“ |
+| Q3 | Technik | TypeScript + Vite + Svelte (Bildschirme) + PixiJS (Kampf-Szene) + Vitest |
+| Q4 | Kampf-Simulator | Neu und klein schreiben, nur Ideen aus Teil 1 |
+| Q5 | Klassen | 4 Konter (Unterbrechen, Fluch lösen, Panzer brechen, Wutanfall dämpfen); 2 Tanks, 2 Heiler, 4 Schaden; Gruppe = 1 Tank, 1 Heiler, 3 Schaden |
+| Q6 | Seltenheit der Helden | Bleibt (Grün bis Orange), erhöht nur Grundwerte |
+| Q7 | Klassen-Sets | Für Version 1 gestrichen |
+| Q8 | Dungeon-Beute | Eine Kiste pro Run, Item geht automatisch an den Helden mit dem größten Upgrade |
+| Q9 | Tagesaufgaben | Nur Dungeon oder Training (automatisch); keine Verletzungen |
+| Q10 | Sprache | Nur Deutsch, Texte aber von Anfang an in einer Textdatei |
+| Q11 | Zielgerät | Handy zuerst (Hochformat, ca. 390 px) |
