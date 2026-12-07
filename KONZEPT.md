@@ -67,8 +67,17 @@ Alle Zahlen sind **Startwerte**; sie stehen später in `src/data/` und werden mi
 | **Panzer brechen** | Boss wird fast unverwundbar | Kampf dauert lange, Boss wird wütend |
 | **Wutanfall dämpfen** | Boss macht kurz viel mehr Schaden | Tank bzw. Gruppe nimmt viel Schaden |
 
-**Wichtig:** Eine Mechanik ohne Konter macht den Kampf **schwerer, nicht unmöglich**. Mit mehr Item-Level oder der passenden Taktik geht es auch ohne.
-Gast-Spieler haben keinen Konter.
+**Wichtig:** Eine Mechanik ohne Konter macht den Kampf **sehr schwer**. Mit deutlich mehr Item-Level oder der passenden Taktik ist er theoretisch machbar,
+praktisch ist er ein Ziel für spätere Saisons. Gast-Spieler haben keinen Konter.
+
+### 4.1a Langsamer Start ohne Frust
+In der ersten Saison kann die Startgruppe nur 2 der 4 Konter. Man farmt also nur 1–2 Dungeons und legt nur die ersten Raid-Bosse. Das ist gewollt.
+Damit es nicht frustet:
+- **Klar sagen, was fehlt und wann es kommt:** Bei Dungeon und Boss steht z.B. „Euch fehlt: Panzer brechen. Kommt mit dem Berserker (Gildenlevel 3).“ Nie ein Rätsel, warum etwas nicht klappt.
+- **Die Reihenfolge passt:** Dungeons und Raid-Bosse fragen zuerst die Konter der Startgruppe ab. Gesperrt ist immer nur das Ende, nie der Anfang.
+- **Fortschritt gibt es immer:** Gilden-EP für jeden Kill und jedes Level-Up, der beste Versuch an einem Boss bleibt als Prozent-Balken sichtbar.
+- **Die Saison bleibt voll:** Auch mit 2 Dungeons gibt es genug Kisten, Level-Ups und Item-Level-Zuwachs für 6 Wochen.
+- **Ziel für die Messung:** Nach Saison 1 etwa Gildenlevel 3 (Berserker), nach Saison 2–3 etwa Gildenlevel 6 (Schamane). Prüft der Saison-Bot.
 
 ### 4.2 Die 8 Klassen
 Jede Klasse hat 3 Fähigkeiten: Grundangriff bzw. Grundheilung, eine starke Fähigkeit mit Abklingzeit, ihren Konter. **(Fähigkeiten: Entwurf)**
@@ -146,13 +155,14 @@ Bosse sind **Prüfungen, keine Bösewichte**: Nach dem Sieg gibt es einen Handsc
 ### 7.2 Raid in Version 1: „Die Wolkenzitadelle“ (Entwurf)
 | # | Boss | Prüft | Boss-eigene Taktik |
 |---|---|---|---|
-| 1 | **Torhüter Brumm** (gutmütiger Steinriese) | Panzer brechen | „An den Rissen ansetzen“ |
-| 2 | **Die Sturmzwillinge** | Unterbrechen (zwei Zauberer gleichzeitig) | „Einer nach dem anderen“ |
-| 3 | **Mutter Nebelmotte** | Fluch lösen | „Laternen anzünden“ |
+| 1 | **Die Sturmzwillinge** | Unterbrechen (zwei Zauberer gleichzeitig) | „Einer nach dem anderen“ |
+| 2 | **Mutter Nebelmotte** | Fluch lösen | „Laternen anzünden“ |
+| 3 | **Torhüter Brumm** (gutmütiger Steinriese) | Panzer brechen | „An den Rissen ansetzen“ |
 | 4 | **Küchenmeister Grummel** | Wutanfall dämpfen | „Ofen abkühlen lassen“ |
 | 5 | **Die Uhrwerk-Königin** | Unterbrechen + Panzer brechen | „Im Takt bleiben“ |
 | 6 | **Aurelion, der alte Wolkendrache** | alle 4, in Phasen | „Den Drachen ehren“ |
 
+Die ersten beiden Bosse kann die Startgruppe kontern. Realistisches Ziel in Saison 1: Boss 1–2, vielleicht Boss 3.
 Aurelion ist das Saison-Finale: Er prüft, ob eine Gilde würdig ist, und verneigt sich nach dem Sieg.
 Später (ab Silber) kommen weitere Bosse in einen Pool, aus dem jede Saison 6 gezogen werden.
 
@@ -169,7 +179,7 @@ Später (ab Silber) kommen weitere Bosse in einen Pool, aus dem jede Saison 6 ge
 ### 8.2 Ligen
 | Liga | Rivalen | Realistisches Ziel |
 |---|---|---|
-| 🥉 Bronze | Gilden, die oft wipen | Den Endboss überhaupt legen |
+| 🥉 Bronze | Gilden, die oft wipen | Erst die ersten Bosse, nach einigen Saisons den Endboss |
 | 🥈 Silber | solide Gilden | Top 3 |
 | 🥇 Gold | ehrgeizige Gilden | Server First |
 | 💎 Legendär | die Top Dogs | World First (Finale des Spiels) |
@@ -312,3 +322,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Saisons statt einer langen Kampagne, Helden sind Spieler, wholesome Ton, Raid als Motor, Gold und Inventar gestrichen,
   Web statt Godot, Arbeit mit KI-Agenten (DeepSeek über OpenCode). Ergebnis ist dieses Konzept.
   Offen zur Prüfung: alle Abschnitte mit **(Entwurf)**.
+- **2026-12-07 – Langsamer Start:** In Saison 1 farmt man nur 1–2 Dungeons und legt nur die ersten Raid-Bosse (fehlende Konter). Das ist gewollt, solange es nicht frustet:
+  klar anzeigen, was fehlt und wann es kommt; nur das Ende ist gesperrt, nie der Anfang. Raid-Reihenfolge dafür umgestellt (Sturmzwillinge und Nebelmotte zuerst).
