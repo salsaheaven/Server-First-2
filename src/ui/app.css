@@ -1,0 +1,43 @@
+/* Aussehen "Cozy Pixel": warme, helle Farben und weiche Karten.
+   Farben nur über diese Variablen benutzen, nie feste Farben im Code. */
+:root {
+  --bg: #f6ecd9;          /* Creme */
+  --card: #fffaf0;        /* helle Karte */
+  --wood: #9c6b43;        /* Holz */
+  --text: #4a3426;        /* dunkles Braun */
+  --text-soft: #7a604d;
+  --green: #5c9e4f;       /* sattes Grün */
+  --sun: #f2b84b;         /* Sonnengelb */
+  --shadow: rgba(74, 52, 38, 0.15);
+  --radius: 16px;
+
+  /* Seltenheiten */
+  --rarity-grey: #8f8f8f;
+  --rarity-white: #c9c3b8;
+  --rarity-green: #3fa34d;
+  --rarity-blue: #3a7bd5;
+  --rarity-purple: #9b4dca;
+  --rarity-orange: #e8822a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.card {
+  background: var(--card);
+  border: 3px solid var(--wood);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 0 var(--shadow);
+  padding: 16px;
+}

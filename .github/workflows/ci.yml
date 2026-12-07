@@ -1,0 +1,23 @@
+# CI ("Türsteher"): prüft jeden Pull Request und jeden Stand auf main.
+# Nichts wird gemergt, solange hier nicht alles grün ist.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typen, Lint, Dateigröße, Tests
+        run: npm run check
+      - name: Bauen
+        run: npm run build
