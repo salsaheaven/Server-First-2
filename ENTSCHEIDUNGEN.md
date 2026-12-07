@@ -79,17 +79,30 @@ Tag als Runde mit „Tag beenden“, Kampf als Szene, Tagesabschluss mit EP-Balk
 „Woran es lag“, Seltenheits-Farben, Kisten, Pity, Rivalen-Ticker, Logik getrennt von der UI, Zahlen in `data/`,
 Zufall über eine eigene Random-Klasse, Tests, Simulations-Werkzeuge für das Balancing.
 
-## Offen (Runde 4 des Design-Interviews, jeweils mit Empfehlung)
+## Entschieden in Runde 5 (Spiel)
 
-| # | Frage | Empfehlung |
-|---|---|---|
-| Q2 | Arbeitstitel | „Server First 2“ |
-| Q3 | Technik | TypeScript + Vite + Svelte (Bildschirme) + PixiJS (Kampf-Szene) + Vitest |
-| Q4 | Kampf-Simulator | Neu und klein schreiben, nur Ideen aus Teil 1 |
-| Q5 | Klassen | 4 Konter (Unterbrechen, Fluch lösen, Panzer brechen, Wutanfall dämpfen); 2 Tanks, 2 Heiler, 4 Schaden; Gruppe = 1 Tank, 1 Heiler, 3 Schaden |
-| Q6 | Seltenheit der Helden | Bleibt (Grün bis Orange), erhöht nur Grundwerte |
-| Q7 | Klassen-Sets | Für Version 1 gestrichen |
-| Q8 | Dungeon-Beute | Eine Kiste pro Run, Item geht automatisch an den Helden mit dem größten Upgrade |
-| Q9 | Tagesaufgaben | Nur Dungeon oder Training (automatisch); keine Verletzungen |
-| Q10 | Sprache | Nur Deutsch, Texte aber von Anfang an in einer Textdatei |
-| Q11 | Zielgerät | Handy zuerst (Hochformat, ca. 390 px) |
+| Thema | Entscheidung |
+|---|---|
+| Arbeitstitel | „Server First 2“ (Endname vor der Veröffentlichung) |
+| Technik | TypeScript (streng) + Vite + Svelte (Bildschirme) + PixiJS (nur Kampf-Szene) + Vitest |
+| Kampf-Simulator | Neu und klein geschrieben, nur die Ideen aus Teil 1 |
+| Klassen | 4 Konter (Unterbrechen, Fluch lösen, Panzer brechen, Wutanfall dämpfen); 8 Klassen: 2 Tanks, 2 Heiler, 4 Schaden; jede Klasse kontert genau eins; Gruppe = 1 Tank, 1 Heiler, 3 Schaden; kein „Unterstützer“ |
+| Seltenheit der Helden | Bleibt (Grün bis Orange), erhöht nur Grundwerte |
+| Klassen-Sets | Für Version 1 gestrichen |
+| Dungeon-Beute | Eine Kiste pro Run, Item geht automatisch an den Helden mit dem größten Upgrade |
+| Tagesaufgaben | Nur Dungeon oder Training (automatisch für alle ohne Gruppe); keine Verletzungen, kein Ausruhen |
+| Sprache | Nur Deutsch, Texte aber von Anfang an in einer Textdatei |
+| Zielgerät | Handy zuerst (Hochformat, ca. 390 px) |
+
+## Entschieden in Runde 5 (Arbeitsweise mit KI-Agenten)
+
+| Thema | Entscheidung |
+|---|---|
+| Rollen | Du = Produkt-Chef (Entscheidungen, Spieltest, Merge); Claude = Architekt + Lead Designer (Konzept, Schnittstellen, Tests, Tickets, Review); günstige Modelle in OpenCode = Entwickler-Agenten; GitHub Actions = Türsteher |
+| Tickets | GitHub Issues mit fester Vorlage: Ziel, Dateien, Schnittstelle, „Fertig wenn“, „Nicht“ |
+| Automatisierung | Start von Hand (Ticket in OpenCode kopieren), nach 3–5 Tickets Stufe 2 über GitHub |
+| Test zuerst | Claude schreibt für Logik-Tickets vorher Typen und Tests; Agenten machen sie grün. UI-Tickets: Screenshot + Spieltest |
+| Freigabe | Jeder Pull Request braucht CI-Grün + Review von Claude + Merge durch dich; kein Auto-Merge |
+| Regeldatei | `AGENTS.md` ist die einzige Regelquelle, `CLAUDE.md` bindet sie nur ein |
+| Modelle | Über OpenRouter, Ausgaben-Limit ca. 20 €/Monat; konkrete Modelle werden an den ersten Tickets getestet |
+| Reihenfolge | Kein Agent schreibt Code, bevor der Entscheidungsbaum leer ist und `VISION.md`, `KONZEPT.md`, `AGENTS.md` stehen |
