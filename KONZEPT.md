@@ -80,7 +80,7 @@ Damit es nicht frustet:
 - **Ziel für die Messung:** Nach Saison 1 etwa Gildenlevel 3 (Berserker), nach Saison 2–3 etwa Gildenlevel 6 (Schamane). Prüft der Saison-Bot.
 
 ### 4.2 Die 8 Klassen
-Jede Klasse hat 3 Fähigkeiten: Grundangriff bzw. Grundheilung, eine starke Fähigkeit mit Abklingzeit, ihren Konter. **(Fähigkeiten: Entwurf)**
+Jede Klasse hat 3 Fähigkeiten: Grundangriff bzw. Grundheilung, eine starke Fähigkeit mit Abklingzeit, ihren Konter. **(Fähigkeiten der 4 Startklassen geprüft, die übrigen 4: Entwurf)**
 
 | Klasse | Rolle | Grundfähigkeit | Starke Fähigkeit | Konter |
 |---|---|---|---|---|
@@ -95,6 +95,10 @@ Jede Klasse hat 3 Fähigkeiten: Grundangriff bzw. Grundheilung, eine starke Fäh
 
 Vor- und Nachteile (Entwurf): Wächter hält Spitzen besser aus, Bärenhüter hält länger durch. Priesterin heilt stark und schnell, Schamane gleichmäßig.
 Schurke und Magier sind stark gegen einzelne Ziele (Bosse), Berserker und Jägerin gegen viele (Trash, Diener).
+
+### 4.2a Startgruppe (geprüft)
+**Kaffeetank** (Wächter), **OmaGerda** (Priesterin), **xXSchattenXx** (Schurke), **Messerjoe** (Schurke), **Funkelfee** (Magierin).
+Also 1 Tank, 1 Heiler, 3 Schaden mit den Kontern Unterbrechen und Fluch lösen.
 
 ### 4.3 Freischaltung
 - **Start:** Wächter, Priesterin, Schurke, Magier (Konter: Unterbrechen, Fluch lösen).
@@ -122,7 +126,7 @@ Schurke und Magier sind stark gegen einzelne Ziele (Bosse), Berserker und Jäger
 
 ---
 
-## 6. Dungeons (Entwurf)
+## 6. Dungeons (Dungeon 1 geprüft, 2–4 Entwurf)
 
 4 Dungeons pro Bronze-Saison. Jeder hat eine Konter-Mechanik als Schwerpunkt und geht auf, sobald der Boss des vorigen einmal gelegt ist.
 Aufbau: 2–3 Trash-Begegnungen + 1 Boss. Eine Gruppe pro Dungeon und Tag.
@@ -133,6 +137,11 @@ Aufbau: 2–3 Trash-Begegnungen + 1 Boss. Eine Gruppe pro Dungeon und Tag.
 | 2 | **Der Flüsterwald** | 5–10 | Fluch lösen | **Der alte Weidenmann:** verflucht mit Dornenranken |
 | 3 | **Der stille Steinbruch** | 10–15 | Panzer brechen | **Granitwächter Bruno:** wird zu Stein |
 | 4 | **Der Glutgarten** | 15–20 | Wutanfall dämpfen | **Feuersalamander Zisch:** bekommt Hitzeanfälle |
+
+**Die Moosgrotte im Detail (geprüft):**
+1. **Pilzlinge:** viele kleine Gegner, ungefährlich
+2. **Sporenwirker:** wirken einen Schlafzauber, der unterbrochen werden muss
+3. Boss **Pilzmutter Morla:** wirkt regelmäßig **Schlafsporen** (großer Zauber auf die Gruppe). Nicht unterbrochen, schläft die Gruppe 1 Runde.
 
 Die Reihenfolge ist Absicht: Die ersten beiden Mechaniken kann die Startgruppe kontern, die letzten beiden erst mit freigeschalteten Klassen. In der ersten Saison sind Dungeon 3 und 4 deshalb spürbar schwerer.
 
@@ -152,7 +161,7 @@ Bosse sind **Prüfungen, keine Bösewichte**: Nach dem Sieg gibt es einen Handsc
   - **Alles rein:** +20 % eigener Schaden, +20 % erhaltener Schaden
   - **Boss-eigene Taktik:** erst nach einem Wipe sichtbar, entschärft eine Mechanik dieses Bosses
 
-### 7.2 Raid in Version 1: „Die Wolkenzitadelle“ (Entwurf)
+### 7.2 Raid in Version 1: „Die Wolkenzitadelle“ (Boss 1 geprüft, 2–6 Entwurf)
 | # | Boss | Prüft | Boss-eigene Taktik |
 |---|---|---|---|
 | 1 | **Die Sturmzwillinge** | Unterbrechen (zwei Zauberer gleichzeitig) | „Einer nach dem anderen“ |
@@ -161,6 +170,11 @@ Bosse sind **Prüfungen, keine Bösewichte**: Nach dem Sieg gibt es einen Handsc
 | 4 | **Küchenmeister Grummel** | Wutanfall dämpfen | „Ofen abkühlen lassen“ |
 | 5 | **Die Uhrwerk-Königin** | Unterbrechen + Panzer brechen | „Im Takt bleiben“ |
 | 6 | **Aurelion, der alte Wolkendrache** | alle 4, in Phasen | „Den Drachen ehren“ |
+
+**Die Sturmzwillinge im Detail (geprüft):** Zwei Zauberer, **Blitz** und **Donner**, wirken gleichzeitig große Zauber.
+Eine Gruppe allein kann nicht beide unterbrechen, deshalb braucht es beide Raid-Gruppen.
+- Mechaniken (anfangs „???“): **Doppelzauber** (beide zaubern gleichzeitig), **Sturmbund** (stirbt einer, wird der andere stärker)
+- Taktiken: Vorsichtig, Alles rein, nach einem Wipe **„Einer nach dem anderen“** (Schaden auf einen Zwilling bündeln, der Sturmbund trifft schwächer)
 
 Die ersten beiden Bosse kann die Startgruppe kontern. Realistisches Ziel in Saison 1: Boss 1–2, vielleicht Boss 3.
 Aurelion ist das Saison-Finale: Er prüft, ob eine Gilde würdig ist, und verneigt sich nach dem Sieg.
@@ -250,12 +264,12 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 
 ---
 
-## 10. Ton und Gilden-Chat (Entwurf)
+## 10. Ton und Gilden-Chat (geprüft)
 
-- **Tutorial ohne System:** **OmaGerda** (Priesterin der Startgruppe, die älteste Spielerin der Gilde) erklärt in den ersten Tagen im Chat, was zu tun ist. Info-Blasen (ⓘ) erklären Begriffe.
-- **Chat-Beispiele:** „Kaffeetank: bin heute etwas später, Kind hat Fieber 🤒“ · „Heilomat: WIR HABEN BRUMM GELEGT 😭🎉“ ·
+- **Tutorial ohne System:** **OmaGerda** (Priesterin der Startgruppe, die älteste Spielerin der Gilde) erklärt in den ersten Tagen im Chat, was zu tun ist („Ihr Lieben, stellt erst mal eine Gruppe für die Moosgrotte zusammen. Ich hab Kekse dabei 🍪“). Info-Blasen (ⓘ) erklären Begriffe.
+- **Chat-Beispiele:** „Kaffeetank: bin heute etwas später, Kind hat Fieber 🤒“ · „Funkelfee: WIR HABEN DIE ZWILLINGE GELEGT 😭🎉“ ·
   „Eisenfaust: GG! Glückwunsch zum ersten Kill, ihr seid auf einem guten Weg 💪“
-- **Wipe-Texte:** freundlich und mit Fortschritt („Fast! Noch 12 %. Jetzt wissen wir: Sie hat eine Nebelphase!“).
+- **Wipe-Texte:** freundlich und mit Fortschritt („Fast! Noch 12 %. Jetzt wissen wir: Sie zaubern gleichzeitig!“).
 - **Abschiede:** „xXSchattenXx: war eine schöne Saison mit euch ❤️ vielleicht sieht man sich wieder“
 
 ---
@@ -324,3 +338,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Offen zur Prüfung: alle Abschnitte mit **(Entwurf)**.
 - **2026-12-07 – Langsamer Start:** In Saison 1 farmt man nur 1–2 Dungeons und legt nur die ersten Raid-Bosse (fehlende Konter). Das ist gewollt, solange es nicht frustet:
   klar anzeigen, was fehlt und wann es kommt; nur das Ende ist gesperrt, nie der Anfang. Raid-Reihenfolge dafür umgestellt (Sturmzwillinge und Nebelmotte zuerst).
+- **2026-12-07 – Slice-Inhalte geprüft:** 4 Startklassen mit Fähigkeiten, Startgruppe (Kaffeetank, OmaGerda, xXSchattenXx, Messerjoe, Funkelfee),
+  Moosgrotte mit Trash und Morla, Sturmzwillinge mit Doppelzauber und Sturmbund, Ton und Gilden-Chat.
