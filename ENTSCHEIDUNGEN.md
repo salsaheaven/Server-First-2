@@ -134,3 +134,18 @@ Zufall über eine eigene Random-Klasse, Tests, Simulations-Werkzeuge für das Ba
 | CI | Bei jedem Pull Request: strenges `tsc`, Vitest, ESLint, keine Datei über 250 Zeilen, Logik importiert nie UI oder Szene |
 | Grafik | Fertige Pixel-Art-Pakete: zuerst kostenlose CC0-Pakete (z.B. Kenney) in einheitlichem Stil, später ein gekauftes Paket mit Animationen; vorerst keine KI-Grafik |
 | Veröffentlichung | GitHub Pages aus `main`, Repo dafür öffentlich (seit 2026-12-07) |
+
+## Entschieden in Runde 7
+
+| Thema | Entscheidung |
+|---|---|
+| Aussehen | „Cozy Pixel“: warme helle Farben (Creme, Holz, Grün, Sonnengelb), runde weiche Karten, runde Pixel-Schrift für Überschriften, gut lesbare Textschrift, weiche CC0-Sounds; Abkehr vom dunklen „Gildenbuch“ |
+| Inhalte | Claude entwirft Inhalte (Fähigkeiten, Bosse, Dungeons, Server-Regeln, Gründungs-Boni, Chat-Texte) im `KONZEPT.md`, du prüfst |
+| Raid-Ablauf | Wochen-Sperre wie im MMO: Sa/So vom ersten lebenden Boss bis zum ersten Wipe; gelegte Bosse bleiben bis Montag tot, danach erneut legen (schneller, wieder Beute) |
+| Gast-Spieler | Ca. 70 % Stärke, kein Konter, werden sichtbar ersetzt, sobald ein eigener Held auf die Position passt |
+| Level-Up-Wahl | „1 aus 3“ auf Level 5, 10, 15, 20; dazwischen steigen nur Werte |
+| Stimmung | Gesicht mit 3 Stufen (😊 😐 😢), keine Zahl; sinkt durch Bank-Tage und leer ausgehen, steigt durch Kills und Beute; 😢 am Saisonende = kein Veteran |
+| Saisonende | Platzierung → Gilden-EP-Balken + Freischaltungen → Abschiede → Veteranen wählen → Aufstieg → Gründungs-Bonus → neue Saison |
+| Speichern | Ein Spielstand im Browser, automatisch nach jedem Tag; Meta (Gildenlevel, Chronik) getrennt gespeichert |
+| Balancing-Bot | Von Anfang an: spielt eine ganze Saison ohne Oberfläche, misst Kill-Tage und Platzierung |
+| Vertical Slice | 1 Woche: 4 Klassen, 1 Dungeon, 1 Raid-Boss, Kisten, EP-Balken, Kampf-Szene, Cozy-Aussehen; ohne Meta, Rivalen, Stimmung |
