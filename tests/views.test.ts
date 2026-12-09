@@ -1,0 +1,31 @@
+// Tests für Ticket #24: Ansichten für die Oberfläche.
+import { describe, expect, it } from 'vitest';
+import { Hero } from '../src/systems/Hero';
+import { fillText, toHeroView } from '../src/ui/views';
+
+describe('toHeroView', () => {
+  it('enthält alles, was eine Heldenkarte anzeigt', () => {
+    const hero = new Hero({ id: 'omagerda', name: 'OmaGerda', classId: 'priestess', rarity: 'green' });
+    hero.addXp(130);
+    hero.equip({ id: 'w', slot: 'weapon', rarity: 'blue', itemLevel: 9, extraStats: [] });
+    expect(toHeroView(hero)).toEqual({
+      id: 'omagerda', name: 'OmaGerda', classId: 'priestess', className: 'Priesterin', classIcon: '✨',
+      role: 'healer', roleName: 'Heiler', rarity: 'green',
+      level: 2, xp: 30, xpToNextLevel: 150, isMaxLevel: false, itemLevel: 3,
+    });
+  });
+
+  it('erkennt das Max-Level', () => {
+    const hero = new Hero({ id: 'a', name: 'A', classId: 'rogue', rarity: 'green' });
+    hero.addXp(1_000_000);
+    expect(toHeroView(hero).isMaxLevel).toBe(true);
+    expect(toHeroView(hero).xpToNextLevel).toBe(0);
+  });
+});
+
+describe('fillText', () => {
+  it('füllt Platzhalter und lässt unbekannte stehen', () => {
+    expect(fillText('Tag {day} · Woche {week}', { day: 3, week: 1 })).toBe('Tag 3 · Woche 1');
+    expect(fillText('+{upgrade} für {name}', { upgrade: 4 })).toBe('+4 für {name}');
+  });
+});

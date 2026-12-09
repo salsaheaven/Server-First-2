@@ -397,3 +397,8 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   bisher nur langsam. **Offen:** Wenn Dungeon 2 und der Raid stehen, prüfen, ob mehr Kisten nötig sind (z.B. eine je gewonnener Begegnung).
 - **2026-12-09 – Jedes Ticket über seinen eigenen PR:** PR #20 (Tag-Ablauf) war auf den noch offenen Agent-PRs #15–#19 aufgebaut und hat deren Code beim Merge mitgenommen.
   Dadurch blieben #15–#19 und die Tickets #9–#13 offen, obwohl ihr Code schon auf `main` war. Der Produkt-Chef verlor so den Überblick. Neue Regel in Abschnitt 13.
+- **2026-12-09 – UI-Gerüst und Speichern (Ticket #24):** Die Oberfläche spricht nur mit `src/ui/gameState.svelte.ts`. Das hält das `Game`, speichert nach jeder Änderung
+  automatisch (`SaveManager`, Speicherort von außen, im Browser `localStorage`, `SAVE_VERSION` in `src/data/save.ts`) und stellt den Stand als einfache Ansichten bereit
+  (`HeroView` in `src/ui/views.ts`), sodass Bildschirme den Spielzustand nie direkt verändern. Bausteine: `HeroCard`, `XpBar`. Bildschirme als vorläufige Fassungen:
+  `TopBar`, `GroupScreen`, `DayEndScreen`; jeder wird in Runde 2 von einem eigenen Ticket fertig gebaut. Alle Texte für Runde 2 stehen schon in `src/data/texts.ts`,
+  damit die drei Tickets nicht dieselbe Datei ändern.
