@@ -356,5 +356,6 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   stimmen Sieger und Rundenzahl überein, der Rest sind nur andere Würfel-Reihenfolgen. DeepSeek brauchte 5 Minuten, 812 Zeilen, lange Übergabe-Listen (9 Werte pro Funktion),
   eine Datei bei 249 von 250 Zeilen. Claude: 476 Zeilen, Kampfzustand gebündelt in `Battle`. Gemergt wird Claudes Fassung, weil der Simulator das Herzstück ist, das noch
   viel erweitert wird. Folgerung: siehe „Arbeitsteilung“ in Abschnitt 13.
+  Kosten bei OpenRouter für alle Agent-Läufe bis hier (Tickets #1, #3, #5): zusammen 0,03 $ (459 000 Token, 72 % aus dem Zwischenspeicher).
 - **2026-12-09 – Balancing-Befund:** Mit den jetzigen Zahlen gewinnt die Startgruppe jeden Kampf der Moosgrotte zu 100 %, auch Morla auf Level 1 ohne Unterbrecher
   (`npm run messung:kampf`). Morla und die Diener werden beim Balancing deutlich stärker.
