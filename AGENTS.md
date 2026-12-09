@@ -12,11 +12,11 @@ Lies sie vollständig, bevor du etwas änderst. Was das Spiel ist, steht in `VIS
 ## Arbeitsablauf für ein Ticket
 
 1. Lies das Ticket (GitHub Issue) vollständig: Ziel, Dateien, Schnittstelle, „Fertig wenn“, „Nicht“.
-2. Lege einen Zweig `ticket-<nummer>-<kurzname>` an.
+2. Zweig und Pull Request legt der Workflow `.github/workflows/agent.yml` an. **Benutze keine git-Befehle.**
 3. Ändere **nur die Dateien, die im Ticket stehen.** Brauchst du eine andere Datei, hör auf und schreib das als Frage in den Pull Request.
 4. Vorhandene Tests sind die Abnahme. **Ändere oder lösche nie einen Test, um ihn grün zu bekommen.**
 5. Führe vor dem Pull Request aus: `npm run check` (Typen, Lint, Tests, Dateigröße). Alles muss grün sein.
-6. Öffne einen Pull Request nach `main`. Beschreibung: was du gemacht hast, in 3–5 einfachen deutschen Sätzen, und `Closes #<nummer>`.
+6. Schließe mit 3–5 einfachen deutschen Sätzen ab, was du gemacht hast. Dieser Text landet im Pull Request.
 7. Ist etwas unklar, **erfinde nichts**: Schreib die Frage in den Pull Request und hör auf.
 
 ## Harte Regeln
