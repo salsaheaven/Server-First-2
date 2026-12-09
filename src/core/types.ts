@@ -7,6 +7,9 @@ export type RarityId = 'grey' | 'white' | 'green' | 'blue' | 'purple' | 'orange'
 // Die 3 Ausrüstungsplätze eines Helden.
 export type Slot = 'weapon' | 'armor' | 'trinket';
 
+// Die 7 Wochentage. Tag 1 einer Saison ist ein Montag.
+export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
 // Zusatzwerte, die ein Item je nach Seltenheit haben kann.
 export type ExtraStat = 'crit' | 'haste' | 'health';
 
