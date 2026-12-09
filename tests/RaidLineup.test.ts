@@ -1,4 +1,4 @@
-// Tests für Ticket #35: die Raid-Aufstellung mit Gast-Spielern.
+// Tests für Ticket #38: die Raid-Aufstellung mit Gast-Spielern.
 // Diese Tests sind die Abnahme. Sie dürfen nicht geändert werden.
 import { describe, expect, it } from 'vitest';
 import type { ClassId, Item } from '../src/core/types';
