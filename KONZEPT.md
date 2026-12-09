@@ -383,3 +383,12 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
 - **2026-12-09 – Ausrüstung bleibt automatisch:** Dungeon-Beute wird weiter automatisch verteilt (größtes Item-Level-Upgrade), Raid-Beute wählt der Spieler („1 aus 3“).
   Bewusst kein Vorrang für einzelne Helden und keine Auswahl bei Kisten. Nach dem ersten Handy-Test prüfen, ob die Wahl fehlt;
   mögliche kleine Lösungen wären „Vorrang für einen Helden“ oder „Kiste zeigt 2–3 Kandidaten“.
+- **2026-12-09 – Tag-Ablauf (Ticket #14):** `Game` hält den Zustand gebündelt (Tag, Kader, Gruppe, Kisten-Pity, Zufall), `Game.endDay()` spielt einen Tag und liefert einen `DayReport`.
+  Regeln: Die Gruppe (genau 1 Tank, 1 Heiler, 3 Schaden) bleibt stehen, bis man sie ändert. Ohne Gruppe trainieren alle. Die Kiste geht an das größte Upgrade
+  im **ganzen Kader**, nicht nur in der Gruppe (Trainierende holen so auf). Am Wochenende trainieren vorerst alle, bis der Raid kommt. Training richtet sich
+  nach dem Dungeon der Gruppe, ohne Gruppe nach dem ersten Dungeon (30 % von 200 = 60 EP).
+- **2026-12-09 – Erste Saison-Messung (`npm run messung:saison`, 200 Saisons, Startgruppe immer in der Moosgrotte):**
+  Morla-Kill am Tag 1: 66 %, ab Tag 2: 100 %. Level Ø: Tag 1 → 2, Tag 4 → 5, Tag 12 → 8, Tag 19 → 10. Item-Level Ø: Tag 5 → 2,4, Tag 12 → 4,8, Tag 19 → 6,6.
+  **Befund:** Ausrüstung kommt viel langsamer als im Kampf-Mess-Werkzeug angenommen (dort 3 grüne Items je Held). Eine Kiste pro Tag für 15 Plätze heißt:
+  Jeder Held bekommt nur etwa alle 5 Tage ein Item. Der offene Punkt „Ausrüstung zu stark“ ist damit entschärft, dafür steigt das Item-Level (die große Zahl)
+  bisher nur langsam. **Offen:** Wenn Dungeon 2 und der Raid stehen, prüfen, ob mehr Kisten nötig sind (z.B. eine je gewonnener Begegnung).
