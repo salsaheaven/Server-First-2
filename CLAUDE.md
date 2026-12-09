@@ -11,3 +11,4 @@
 - **Agent starten:** Für besprochene Tickets kommentiert Claude selbst `/opencode` im Issue (mit Hinweis „Gestartet von Claude“), wartet im Hintergrund auf den Pull Request und prüft ihn. Der Produkt-Chef mergt nur noch.
 - **Mess-Werkzeuge:** `npm run messung:kampf` zeigt Siegchance, Dauer und Konter der Startgruppe gegen die Moosgrotte (vor und nach jeder Balancing-Änderung messen).
 - **Gerüst vorgeben:** Bei Grundbausteinen legt Claude Dateien und Schnittstellen fest (Zustand gebündelt, keine langen Übergabe-Listen), DeepSeek füllt sie aus.
+- **Ein Ticket = ein eigener Pull Request:** Eigene Arbeit nur auf `main` aufbauen, nie auf offenen Pull Requests. Hängt ein Ticket von offenen PRs ab: warten, bis sie gemergt sind.
