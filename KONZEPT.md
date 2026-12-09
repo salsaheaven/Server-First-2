@@ -292,6 +292,9 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 - Ordner: `src/core`, `src/systems`, `src/data`, `src/ui`, `src/scene`, `tests`, `tools`.
 - **CI** bei jedem Pull Request: strenges `tsc`, Vitest, ESLint, keine Datei über 250 Zeilen, die Logik importiert nie UI oder Szene.
 - **Speichern:** ein Spielstand im Browser, automatisch nach jedem Tag; Meta (Gildenlevel, Chronik) getrennt gespeichert.
+- **Oberfläche ↔ Spiel (Ticket #24):** Bildschirme sprechen nur mit `src/ui/gameState.svelte.ts`. Das hält das `Game`, speichert nach jeder Änderung automatisch
+  (`SaveManager`, Speicherort von außen, `SAVE_VERSION` in `src/data/save.ts`) und liefert einfache Ansichten (`HeroView` in `src/ui/views.ts`), sodass Bildschirme den
+  Spielzustand nie direkt verändern. Bausteine: `HeroCard`, `XpBar`. Jeder Bildschirm hat eine eigene Datei, damit Tickets parallel laufen können.
 - **Balancing-Bot** von Anfang an: spielt eine ganze Saison ohne Oberfläche und misst Kill-Tage und Platzierung.
 - **Sprache:** nur Deutsch, alle Texte aber in `src/data/texts.ts` (Englisch später möglich).
 - **Veröffentlichung:** GitHub Pages aus `main` (Repo ist öffentlich).
