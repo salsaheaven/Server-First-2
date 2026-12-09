@@ -345,3 +345,4 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Modelle geprüft: `openrouter/deepseek/deepseek-v4.1-flash` (Standard), `openrouter/deepseek/deepseek-v4-pro` (Label `schwer`).
 - **2026-12-09 – Nur DeepSeek Flash:** Der Agent nutzt immer DeepSeek V4.1 Flash, kein V4 Pro. Richtig schwere Aufgaben (Label `schwer`) setzt Claude selbst um.
   Leitlinie: kostensparend, alles Einfache an den Agenten auslagern.
+- **2026-12-09 – Feste Modell-Version:** Der Agent nutzt `openrouter/deepseek/deepseek-v4.1-flash-1017` (beliebteste Version bei OpenRouter, feste Version statt „immer die neueste“).

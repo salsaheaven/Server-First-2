@@ -52,7 +52,7 @@ jobs:
       ISSUE_TITLE: ${{ github.event.issue.title }}
       ISSUE_BODY: ${{ github.event.issue.body }}
       COMMENT_BODY: ${{ github.event.comment.body }}
-      MODEL: openrouter/deepseek/deepseek-v4.1-flash
+      MODEL: openrouter/deepseek/deepseek-v4.1-flash-1017
     steps:
       - name: Rückmeldung im Ticket
         run: gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Der Entwickler-Agent legt los. [Fortschritt ansehen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
