@@ -34,3 +34,10 @@ export const EXTRA_STAT_EFFECTS = {
 
 // Grundchance auf einen kritischen Treffer (doppelte Wirkung).
 export const BASE_CRIT_CHANCE = 0.05;
+
+// Größe und Aufbau einer Gruppe (KONZEPT.md, Abschnitt 3.2): 1 Tank, 1 Heiler, 3 Schaden.
+export const GROUP_ROLES = {
+  tank: 1,
+  healer: 1,
+  damage: 3,
+} as const;

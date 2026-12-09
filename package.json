@@ -12,7 +12,8 @@
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "check:size": "node tools/check-file-size.mjs",
     "check": "npm run typecheck && npm run lint && npm run check:size && npm run test",
-    "messung:kampf": "tsx tools/messung-kampf.ts"
+    "messung:kampf": "tsx tools/messung-kampf.ts",
+    "messung:saison": "tsx tools/messung-saison.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

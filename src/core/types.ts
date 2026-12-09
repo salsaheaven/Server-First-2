@@ -7,6 +7,9 @@ export type RarityId = 'grey' | 'white' | 'green' | 'blue' | 'purple' | 'orange'
 // Die 3 Ausrüstungsplätze eines Helden.
 export type Slot = 'weapon' | 'armor' | 'trinket';
 
+// Die 7 Wochentage. Tag 1 einer Saison ist ein Montag.
+export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+
 // Zusatzwerte, die ein Item je nach Seltenheit haben kann.
 export type ExtraStat = 'crit' | 'haste' | 'health';
 
@@ -181,3 +184,32 @@ export interface BattleResult {
   mechanicsHit: number;
   events: BattleEvent[];
 }
+
+// ---------------------------------------------------------------------------
+// Dungeons
+// ---------------------------------------------------------------------------
+
+// Ein Dungeon: Begegnungen der Reihe nach, die letzte ist der Boss (KONZEPT.md, Abschnitt 6).
+export interface DungeonData {
+  id: string;
+  name: string;
+  minLevel: number;                              // empfohlener Level-Bereich (nur Anzeige)
+  maxLevel: number;
+  encounters: readonly (readonly EnemyData[])[]; // jede Begegnung ist ein Kampf gegen diese Gegner; die letzte ist der Boss
+  chestItemLevel: number;                        // Grund-Item-Level der Kiste nach einem Lauf
+  xpPerEncounter: number;                        // EP für jeden Helden der Gruppe je gewonnener Begegnung
+  xpBossBonus: number;                           // zusätzliche EP, wenn der Boss fällt
+}
+
+// Das Ergebnis eines Dungeon-Laufs.
+export interface DungeonRunResult {
+  dungeonId: string;
+  battles: BattleResult[];      // alle gekämpften Begegnungen in Reihenfolge; endet mit dem ersten verlorenen Kampf
+  encountersWon: number;
+  bossDefeated: boolean;
+  bossHealthPercent: number;    // 0 bei Boss-Kill; Boss-Kampf verloren: dessen Wert; Boss nicht erreicht: 100
+  xpPerHero: number;            // encountersWon × xpPerEncounter, bei Boss-Kill + xpBossBonus
+}
+
+// Die Typen für den Tag-Ablauf stehen in dayTypes.ts (eigene Datei, damit diese hier kurz bleibt).
+export type { ChestResult, DayReport, DayTask, GroupAssignment, GroupProblem, HeroDayResult } from './dayTypes';
