@@ -141,7 +141,7 @@ Aufbau: 2–3 Trash-Begegnungen + 1 Boss. Eine Gruppe pro Dungeon und Tag.
 **Die Moosgrotte im Detail (geprüft):**
 1. **Pilzlinge:** viele kleine Gegner, ungefährlich
 2. **Sporenwirker:** wirken einen Schlafzauber, der unterbrochen werden muss
-3. Boss **Pilzmutter Morla:** wirkt regelmäßig **Schlafsporen** (großer Zauber auf die Gruppe). Nicht unterbrochen, schläft die Gruppe 1 Runde.
+3. Boss **Pilzmutter Morla:** wirkt regelmäßig **Schlafsporen** (großer Zauber auf die Gruppe). Nicht unterbrochen, trifft er die ganze Gruppe mit viel Schaden.
 
 Die Reihenfolge ist Absicht: Die ersten beiden Mechaniken kann die Startgruppe kontern, die letzten beiden erst mit freigeschalteten Klassen. In der ersten Saison sind Dungeon 3 und 4 deshalb spürbar schwerer.
 
@@ -348,3 +348,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
 - **2026-12-09 – Feste Modell-Version:** Der Agent nutzt `openrouter/deepseek/deepseek-v4.1-flash-1017` (beliebteste Version bei OpenRouter, feste Version statt „immer die neueste“).
 - **2026-12-09 – Experiment Kampf-Simulator:** Der Simulator wird zweimal gebaut, von DeepSeek (Ticket) und von Claude, mit denselben Tests.
   Verglichen werden Tests, Regeltreue, Lesbarkeit, Umfang, Kampfgefühl (Simulation) und Kosten. Ziel: ein Maßstab, wie groß und schwer Tickets für DeepSeek sein dürfen.
+- **2026-12-09 – Kampfregeln:** Jede Konter-Art hat genau eine feste Wirkung, wenn sie nicht gekontert wird (Unterbrechen: Gruppenschaden, Fluch: Schaden über Zeit,
+  Panzer: Boss nimmt weniger Schaden, Wutanfall: Boss macht mehr Schaden). Deshalb schlafen Morlas Schlafsporen nicht mehr ein, sie treffen die ganze Gruppe. Details in `src/core/types.ts` (MechanicData).

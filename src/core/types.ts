@@ -118,3 +118,66 @@ export interface CombatStats {
   armor: number;
   critChance: number;  // 0 bis 1
 }
+
+// ---------------------------------------------------------------------------
+// Gegner und Kampf
+// ---------------------------------------------------------------------------
+
+// Eine Boss-Mechanik. Sie wird eine Runde vorher angekündigt und kann mit dem passenden Konter verhindert werden.
+// Wirkung ohne Konter (je nach Konter-Art):
+// interrupt  = großer Zauber: Schaden an allen Helden (power × Kraft des Gegners)
+// cleanse    = Fluch: ein zufälliger Held nimmt duration Runden lang Schaden (power × Kraft, ohne Rüstung)
+// breakArmor = Panzer: der Gegner nimmt duration Runden lang power-Anteil weniger Schaden (0.8 = 80 % weniger)
+// calm       = Wutanfall: der Gegner macht duration Runden lang (1 + power)-fachen Schaden
+export interface MechanicData {
+  id: string;
+  name: string;
+  counter: CounterId;
+  everyRounds: number;   // wird in jeder Runde angekündigt, die durch diese Zahl teilbar ist
+  power: number;
+  duration?: number;     // nur cleanse, breakArmor, calm
+}
+
+// Ein Gegner (Trash oder Boss). Die Werte sind fest, ohne Level.
+export interface EnemyData {
+  id: string;
+  name: string;
+  isBoss: boolean;
+  maxHealth: number;
+  power: number;
+  armor: number;
+  mechanics: readonly MechanicData[];
+}
+
+// Ein Ereignis im Kampf. Aus der Liste aller Ereignisse entstehen später Szene und Kampfbericht.
+export type BattleEventType =
+  | 'ability'            // ein Kämpfer nutzt eine Fähigkeit (abilityId)
+  | 'damage'             // Schaden (amount) an targetId
+  | 'heal'               // Heilung (amount) an targetId
+  | 'mechanicStart'      // ein Gegner kündigt eine Mechanik an (abilityId = Mechanik-id, counter)
+  | 'mechanicCountered'  // ein Held verhindert die Mechanik (actorId = Held, targetId = Gegner, counter)
+  | 'mechanicHit'        // die Mechanik wirkt, weil sie nicht verhindert wurde (actorId = Gegner, counter)
+  | 'death';             // targetId ist gefallen
+
+export interface BattleEvent {
+  round: number;
+  type: BattleEventType;
+  actorId: string;
+  targetId?: string;
+  abilityId?: string;
+  amount?: number;
+  counter?: CounterId;
+}
+
+// Das Ergebnis eines Kampfes.
+export interface BattleResult {
+  won: boolean;
+  rounds: number;                          // so viele Runden hat der Kampf gedauert
+  bossHealthPercent: number;               // übriges Leben des Bosses in Prozent (0–100, abgerundet); ohne Boss: aller Gegner zusammen
+  survivorIds: string[];                   // ids der Helden, die am Ende noch leben
+  damageByHero: Record<string, number>;    // verursachter Schaden je Held-id (gerundet)
+  healingByHero: Record<string, number>;   // geleistete Heilung je Held-id (gerundet, nur tatsächlich geheiltes Leben)
+  mechanicsCountered: number;
+  mechanicsHit: number;
+  events: BattleEvent[];
+}
