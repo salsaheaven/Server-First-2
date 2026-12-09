@@ -306,6 +306,9 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 - **Ablauf:** pro Ticket ein Zweig und ein Pull Request nach `main`, CI-Grün + Review durch Claude + Merge durch den Produkt-Chef, Squash-Merge, kein Auto-Merge.
 - **Automatisierung:** von Anfang an über GitHub Actions: Der Produkt-Chef kommentiert `/opencode` im Ticket (auch am Handy), der Agent öffnet einen Pull Request. Nur Kommentare des Repo-Besitzers starten ihn. Anleitung: `.opencode/README.md`.
 - **Agent:** zuerst genau einer, „Entwickler“. **Modell: DeepSeek über OpenRouter**, immer **V4.1 Flash**. Richtig schwere Aufgaben setzt Claude selbst um (Label `schwer`), alles Einfache geht kostensparend an den Agenten. Ausgaben-Limit ca. 20 €/Monat.
+- **Ein Ticket = ein eigener Pull Request:** Alles kommt über einen Pull Request auf `main`, jedes Ticket über seinen eigenen.
+  Claude baut eigene Arbeit nur auf `main` auf, nie auf noch offenen Pull Requests, damit nichts unbemerkt mitkommt. Hängt ein Ticket von offenen PRs ab, wartet Claude, bis sie gemergt sind.
+  PR-Titel nennen das Ticket immer mit „Ticket #<nr>“, die PR-Nummer ist eine andere.
 - **Regeln:** `AGENTS.md` ist die einzige Regelquelle, `CLAUDE.md` bindet sie ein.
 - **Arbeitsteilung (Erfahrung aus dem Simulator-Vergleich):** Genau beschriebene Tickets mit festen Tests löst DeepSeek zuverlässig. Den Aufbau eines Systems gibt Claude vor:
   Bei Grundbausteinen liefert Claude Gerüst und Schnittstellen (welche Dateien, wo der Zustand gebündelt ist), DeepSeek füllt sie aus.
@@ -392,3 +395,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   **Befund:** Ausrüstung kommt viel langsamer als im Kampf-Mess-Werkzeug angenommen (dort 3 grüne Items je Held). Eine Kiste pro Tag für 15 Plätze heißt:
   Jeder Held bekommt nur etwa alle 5 Tage ein Item. Der offene Punkt „Ausrüstung zu stark“ ist damit entschärft, dafür steigt das Item-Level (die große Zahl)
   bisher nur langsam. **Offen:** Wenn Dungeon 2 und der Raid stehen, prüfen, ob mehr Kisten nötig sind (z.B. eine je gewonnener Begegnung).
+- **2026-12-09 – Jedes Ticket über seinen eigenen PR:** PR #20 (Tag-Ablauf) war auf den noch offenen Agent-PRs #15–#19 aufgebaut und hat deren Code beim Merge mitgenommen.
+  Dadurch blieben #15–#19 und die Tickets #9–#13 offen, obwohl ihr Code schon auf `main` war. Der Produkt-Chef verlor so den Überblick. Neue Regel in Abschnitt 13.
