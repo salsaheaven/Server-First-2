@@ -181,3 +181,29 @@ export interface BattleResult {
   mechanicsHit: number;
   events: BattleEvent[];
 }
+
+// ---------------------------------------------------------------------------
+// Dungeons
+// ---------------------------------------------------------------------------
+
+// Ein Dungeon: Begegnungen der Reihe nach, die letzte ist der Boss (KONZEPT.md, Abschnitt 6).
+export interface DungeonData {
+  id: string;
+  name: string;
+  minLevel: number;                              // empfohlener Level-Bereich (nur Anzeige)
+  maxLevel: number;
+  encounters: readonly (readonly EnemyData[])[]; // jede Begegnung ist ein Kampf gegen diese Gegner; die letzte ist der Boss
+  chestItemLevel: number;                        // Grund-Item-Level der Kiste nach einem Lauf
+  xpPerEncounter: number;                        // EP für jeden Helden der Gruppe je gewonnener Begegnung
+  xpBossBonus: number;                           // zusätzliche EP, wenn der Boss fällt
+}
+
+// Das Ergebnis eines Dungeon-Laufs.
+export interface DungeonRunResult {
+  dungeonId: string;
+  battles: BattleResult[];      // alle gekämpften Begegnungen in Reihenfolge; endet mit dem ersten verlorenen Kampf
+  encountersWon: number;
+  bossDefeated: boolean;
+  bossHealthPercent: number;    // 0 bei Boss-Kill; Boss-Kampf verloren: dessen Wert; Boss nicht erreicht: 100
+  xpPerHero: number;            // encountersWon × xpPerEncounter, bei Boss-Kill + xpBossBonus
+}
