@@ -138,7 +138,8 @@ jobs:
             printf '\n```\n</details>\n'
           } > "$RUNNER_TEMP/pr-body.md"
           PR_URL=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main \
-            --title "Ticket #$ISSUE_NUMBER: $ISSUE_TITLE" --body-file "$RUNNER_TEMP/pr-body.md")
+            --title "Ticket #$ISSUE_NUMBER: $ISSUE_TITLE" --body-file "$RUNNER_TEMP/pr-body.md" \
+            --reviewer "$GITHUB_REPOSITORY_OWNER")
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Fertig: $PR_URL"
 
       - name: Fehler im Ticket melden
