@@ -29,7 +29,7 @@ export function takeEnemyTurn(battle: Battle, enemy: Combatant): void {
   const target = chooseAttackTarget(battle);
   if (target !== undefined) {
     const rageFactor = enemy.rage?.value ?? 1;
-    battle.dealDamage(enemy, target, enemy.power * COMBAT_RULES.enemyAttackPower * rageFactor);
+    battle.dealDamage(enemy, target, enemy.effectivePower() * COMBAT_RULES.enemyAttackPower * rageFactor);
   }
 }
 
@@ -46,28 +46,29 @@ function chooseAttackTarget(battle: Battle): Combatant | undefined {
 // Die Wirkung einer nicht verhinderten Mechanik (siehe MechanicData in src/core/types.ts).
 function applyMechanic(battle: Battle, enemy: Combatant, mechanic: MechanicData): void {
   const duration = mechanic.duration ?? 1;
+  const power = mechanic.power * battle.softenFactor(mechanic.id);  // eine Boss-Taktik kann die Mechanik schwächen
   switch (mechanic.counter) {
     case 'interrupt':
       // Großer Zauber: Schaden an allen lebenden Helden.
       for (const hero of battle.livingHeroes()) {
-        battle.dealDamage(enemy, hero, enemy.power * mechanic.power);
+        battle.dealDamage(enemy, hero, enemy.effectivePower() * power);
       }
       break;
     case 'cleanse': {
       // Fluch: ein zufälliger Held nimmt ab der nächsten Runde Schaden über Zeit.
       const living = battle.livingHeroes();
       if (living.length > 0) {
-        battle.random.pick(living).curses.push({ amount: enemy.power * mechanic.power, roundsLeft: duration, sourceId: enemy.id });
+        battle.random.pick(living).curses.push({ amount: enemy.effectivePower() * power, roundsLeft: duration, sourceId: enemy.id });
       }
       break;
     }
     case 'breakArmor':
       // Panzer: der Gegner nimmt weniger Schaden.
-      enemy.armorBuff = { value: mechanic.power, roundsLeft: duration };
+      enemy.armorBuff = { value: power, roundsLeft: duration };
       break;
     case 'calm':
       // Wutanfall: der Gegner macht mehr Schaden.
-      enemy.rage = { value: 1 + mechanic.power, roundsLeft: duration };
+      enemy.rage = { value: 1 + power, roundsLeft: duration };
       break;
   }
 }

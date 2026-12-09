@@ -6,23 +6,25 @@
 // stärker = öfter gewinnen, Konter = viel leichter, ohne Konter = deutlich schwerer.
 
 import { Random } from '../src/core/Random';
-import type { ClassId, EnemyData, Item } from '../src/core/types';
-import { PILZLING, PILZMUTTER_MORLA, SPORENWIRKER } from '../src/data/enemies';
+import type { BattleOptions, ClassId, EnemyData, Item } from '../src/core/types';
+import { BLITZ, DONNER, PILZLING, PILZMUTTER_MORLA, SPORENWIRKER } from '../src/data/enemies';
+import { ALL_IN, CAREFUL, ONE_BY_ONE } from '../src/data/tactics';
 import { Hero } from '../src/systems/Hero';
 import { simulateBattle } from '../src/systems/combat/CombatSimulator';
 
 const FIGHTS = 200;
 const START_GROUP: ClassId[] = ['guardian', 'priestess', 'rogue', 'rogue', 'mage'];
 const WITHOUT_INTERRUPT: ClassId[] = ['bearwarden', 'priestess', 'berserker', 'mage', 'huntress'];
+const RAID_GUESTS: ClassId[] = ['guardian', 'priestess', 'rogue', 'mage', 'mage'];
 
-// Baut eine Gruppe auf einem Level, jeder Held mit 3 grünen Items (Item-Level = 2 × Level).
-function makeGroup(classIds: ClassId[], level: number): Hero[] {
+// Baut eine Gruppe auf einem Level, jeder Held mit 3 grünen Items (Item-Level = 2 × Level, wenn nicht angegeben).
+function makeGroup(classIds: ClassId[], level: number, itemLevel = level * 2, prefix = 'held'): Hero[] {
   return classIds.map((classId, index) => {
-    const hero = new Hero({ id: `held-${index}`, name: `Held ${index}`, classId, rarity: 'green' });
+    const hero = new Hero({ id: `${prefix}-${index}`, name: `Held ${index}`, classId, rarity: 'green' });
     while (hero.getLevel() < level) hero.addXp(hero.getXpToNextLevel());
-    if (level > 1) {
+    if (level > 1 && itemLevel > 0) {
       for (const slot of ['weapon', 'armor', 'trinket'] as const) {
-        const item: Item = { id: `${slot}-${index}`, slot, rarity: 'green', itemLevel: level * 2, extraStats: [] };
+        const item: Item = { id: `${slot}-${index}`, slot, rarity: 'green', itemLevel, extraStats: [] };
         hero.equip(item);
       }
     }
@@ -31,10 +33,12 @@ function makeGroup(classIds: ClassId[], level: number): Hero[] {
 }
 
 // Misst eine Begegnung und gibt eine Tabellenzeile zurück.
-function measure(label: string, classIds: ClassId[], level: number, enemies: EnemyData[]): Record<string, string | number> {
+function measure(
+  label: string, makeHeroes: () => Hero[], level: number, enemies: EnemyData[], options: BattleOptions = {},
+): Record<string, string | number> {
   let wins = 0, rounds = 0, survivors = 0, countered = 0, hit = 0, bossLeft = 0;
   for (let seed = 1; seed <= FIGHTS; seed++) {
-    const result = simulateBattle(makeGroup(classIds, level), enemies, new Random(seed));
+    const result = simulateBattle(makeHeroes(), enemies, new Random(seed), options);
     if (result.won) wins += 1;
     rounds += result.rounds;
     survivors += result.survivorIds.length;
@@ -56,9 +60,23 @@ function measure(label: string, classIds: ClassId[], level: number, enemies: Ene
 
 const rows = [];
 for (const level of [1, 2, 3, 4, 5, 8]) {
-  rows.push(measure('3 Pilzlinge', START_GROUP, level, [PILZLING, PILZLING, PILZLING]));
-  rows.push(measure('2 Sporenwirker', START_GROUP, level, [SPORENWIRKER, SPORENWIRKER]));
-  rows.push(measure('Morla', START_GROUP, level, [PILZMUTTER_MORLA]));
-  rows.push(measure('Morla ohne Unterbrecher', WITHOUT_INTERRUPT, level, [PILZMUTTER_MORLA]));
+  const start = (): Hero[] => makeGroup(START_GROUP, level);
+  rows.push(measure('3 Pilzlinge', start, level, [PILZLING, PILZLING, PILZLING]));
+  rows.push(measure('2 Sporenwirker', start, level, [SPORENWIRKER, SPORENWIRKER]));
+  rows.push(measure('Morla', start, level, [PILZMUTTER_MORLA]));
+  rows.push(measure('Morla ohne Unterbrecher', () => makeGroup(WITHOUT_INTERRUPT, level), level, [PILZMUTTER_MORLA]));
 }
 console.table(rows);
+
+// Raid: Startgruppe + 5 Gast-Spieler gegen die Sturmzwillinge, mit dem Item-Level aus `npm run messung:saison`
+// (Ende Woche 1, 2, 3, 4). Gäste haben dasselbe Level und Item-Level, aber nur 70 % Stärke und keinen Konter.
+const raidRows = [];
+const guestIds = RAID_GUESTS.map((_, index) => `gast-${index}`);
+for (const [level, itemLevel] of [[6, 2], [8, 5], [10, 7], [12, 9]] as const) {
+  const raid = (): Hero[] => [...makeGroup(START_GROUP, level, itemLevel), ...makeGroup(RAID_GUESTS, level, itemLevel, 'gast')];
+  raidRows.push(measure(`Zwillinge (iLvl ${itemLevel})`, raid, level, [BLITZ, DONNER], { guestIds }));
+  raidRows.push(measure(`  … Vorsichtig`, raid, level, [BLITZ, DONNER], { guestIds, tactic: CAREFUL }));
+  raidRows.push(measure(`  … Alles rein`, raid, level, [BLITZ, DONNER], { guestIds, tactic: ALL_IN }));
+  raidRows.push(measure(`  … Einer nach dem anderen`, raid, level, [BLITZ, DONNER], { guestIds, tactic: ONE_BY_ONE }));
+}
+console.table(raidRows);

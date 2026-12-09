@@ -397,3 +397,10 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   bisher nur langsam. **Offen:** Wenn Dungeon 2 und der Raid stehen, prüfen, ob mehr Kisten nötig sind (z.B. eine je gewonnener Begegnung).
 - **2026-12-09 – Jedes Ticket über seinen eigenen PR:** PR #20 (Tag-Ablauf) war auf den noch offenen Agent-PRs #15–#19 aufgebaut und hat deren Code beim Merge mitgenommen.
   Dadurch blieben #15–#19 und die Tickets #9–#13 offen, obwohl ihr Code schon auf `main` war. Der Produkt-Chef verlor so den Überblick. Neue Regel in Abschnitt 13.
+- **2026-12-09 – Raid-Kampf (Ticket #25):** Gast-Spieler kämpfen mit 70 % ihrer Werte und kontern nie. Neu im Simulator: **Bund** (Sturmbund: stirbt ein Zwilling,
+  macht der andere 6-fachen Schaden) und **Boss-Taktik** (Vorsichtig, Alles rein, „Einer nach dem anderen“ halbiert den Sturmbund). Ohne Taktik rechnet der Kampf genau wie vorher.
+  Sturmzwillinge (`src/data/enemies.ts`): je 3400 Leben, 65 Kraft, Doppelzauber alle 2 Runden (2,2), Sturmbund +500 %. Ziel: Woche 1–2 Wipe mit sichtbarem Fortschritt,
+  Woche 3 entscheidet die Taktik, ab Woche 4 sicher. Messung (Startgruppe + 5 Gäste, Item-Level aus der Saison-Messung, 200 Kämpfe):
+  Woche 1 (Lvl 6): 0 %; Woche 2 (Lvl 8): 0 %, mit Vorsichtig nur knapp verloren; Woche 3 (Lvl 10): ohne Taktik 28 %, Vorsichtig 63 %, Alles rein 2 %, Einer nach dem anderen 100 %;
+  Woche 4 (Lvl 12): 95–100 %. **Beobachtung:** Mehr Schaden ist nicht immer besser (Lvl 13 ohne Taktik nur 67 %, weil der erste Zwilling früher fällt und Phase 2 länger dauert).
+  Mit Taktik 100 %. Gewollt im Sinne „jede Wahl hat Vor- und Nachteile“; mit dem Saison-Bot weiter beobachten.
