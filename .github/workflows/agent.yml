@@ -95,10 +95,13 @@ jobs:
           echo "TICKET_FILE=$TICKET_FILE" >> "$GITHUB_ENV"
 
       - name: Agent arbeitet
+        # shell: bash sorgt dafür, dass ein Fehler von opencode den Schritt rot macht (trotz "| tee").
+        shell: bash
         run: |
+          # Wichtig: Die Anweisung muss VOR --file stehen, sonst hält opencode sie für einen weiteren Dateinamen.
           opencode run --agent entwickler --model "$MODEL" --auto \
-            --file "$TICKET_FILE" \
             "Setz das Ticket in der angehängten Datei um. Halte dich an AGENTS.md. Benutze keine git-Befehle und öffne keinen Pull Request, das erledigt der Workflow. Schließe mit 3–5 einfachen deutschen Sätzen ab, was du geändert hast." \
+            --file "$TICKET_FILE" \
             | tee "$RUNNER_TEMP/agent-output.txt"
 
       - name: Prüfen (npm run check)
@@ -130,3 +133,7 @@ jobs:
           PR_URL=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main \
             --title "Ticket #$ISSUE_NUMBER: $ISSUE_TITLE" --body-file "$RUNNER_TEMP/pr-body.md")
           gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Fertig: $PR_URL"
+
+      - name: Fehler im Ticket melden
+        if: failure()
+        run: gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖❌ Der Agent ist fehlgeschlagen. Claude kann im [Protokoll]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) nachsehen."
