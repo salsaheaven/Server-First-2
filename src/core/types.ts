@@ -210,3 +210,6 @@ export interface DungeonRunResult {
   bossHealthPercent: number;    // 0 bei Boss-Kill; Boss-Kampf verloren: dessen Wert; Boss nicht erreicht: 100
   xpPerHero: number;            // encountersWon × xpPerEncounter, bei Boss-Kill + xpBossBonus
 }
+
+// Die Typen für den Tag-Ablauf stehen in dayTypes.ts (eigene Datei, damit diese hier kurz bleibt).
+export type { ChestResult, DayReport, DayTask, GroupAssignment, GroupProblem, HeroDayResult } from './dayTypes';

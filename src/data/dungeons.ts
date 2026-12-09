@@ -23,3 +23,6 @@ export const MOOSGROTTE: DungeonData = {
 
 // Alle Dungeons in ihrer Reihenfolge.
 export const DUNGEONS: readonly DungeonData[] = [MOOSGROTTE];
+
+// Training: Wer an einem Tag nicht im Dungeon ist, bekommt diesen Anteil der EP eines vollen Laufs (KONZEPT.md, Abschnitt 3.2).
+export const TRAINING_XP_SHARE = 0.3;
