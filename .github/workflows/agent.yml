@@ -6,6 +6,7 @@
 # - Der API-Schlüssel liegt als Secret OPENROUTER_API_KEY bei GitHub und ist nie im Code.
 # - Texte aus dem Ticket werden nur über Umgebungsvariablen weitergegeben, nie direkt in Befehle eingesetzt.
 # - Der Agent kann nicht mergen. Auf main kommt nur, was du selbst mergst.
+# - Tickets mit dem Label "schwer" setzt Claude selbst um, nicht der Agent.
 name: Agent
 
 on:
@@ -22,11 +23,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Bei schweren Tickets nur einen Hinweis schreiben: die setzt Claude selbst um.
+  hard-ticket:
+    if: >-
+      github.event.issue.pull_request == null &&
+      startsWith(github.event.comment.body, '/opencode') &&
+      github.event.comment.user.login == github.repository_owner &&
+      contains(github.event.issue.labels.*.name, 'schwer')
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+    steps:
+      - run: gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Dieses Ticket ist als **schwer** markiert. Das setzt Claude selbst um, nicht der Agent."
+
   develop:
     if: >-
       github.event.issue.pull_request == null &&
       startsWith(github.event.comment.body, '/opencode') &&
-      github.event.comment.user.login == github.repository_owner
+      github.event.comment.user.login == github.repository_owner &&
+      !contains(github.event.issue.labels.*.name, 'schwer')
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -36,7 +52,7 @@ jobs:
       ISSUE_TITLE: ${{ github.event.issue.title }}
       ISSUE_BODY: ${{ github.event.issue.body }}
       COMMENT_BODY: ${{ github.event.comment.body }}
-      IS_HARD: ${{ contains(github.event.issue.labels.*.name, 'schwer') }}
+      MODEL: openrouter/deepseek/deepseek-v4.1-flash
     steps:
       - name: Rückmeldung im Ticket
         run: gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Der Entwickler-Agent legt los. [Fortschritt ansehen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
@@ -66,14 +82,6 @@ jobs:
             git checkout -b "ticket-$ISSUE_NUMBER-$GITHUB_RUN_ID" "origin/vorbereitung/ticket-$ISSUE_NUMBER"
           else
             git checkout -b "ticket-$ISSUE_NUMBER-$GITHUB_RUN_ID"
-          fi
-
-      - name: Modell wählen (Label "schwer" = DeepSeek V4 Pro)
-        run: |
-          if [ "$IS_HARD" = "true" ]; then
-            echo "MODEL=openrouter/deepseek/deepseek-v4-pro" >> "$GITHUB_ENV"
-          else
-            echo "MODEL=openrouter/deepseek/deepseek-v4.1-flash" >> "$GITHUB_ENV"
           fi
 
       - name: Ticket als Datei ablegen

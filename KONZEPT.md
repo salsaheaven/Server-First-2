@@ -305,7 +305,7 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 - **Test zuerst:** Claude schreibt für Logik-Tickets vorher Typen und Tests. Bei UI-Tickets gelten Screenshot und Spieltest.
 - **Ablauf:** pro Ticket ein Zweig und ein Pull Request nach `main`, CI-Grün + Review durch Claude + Merge durch den Produkt-Chef, Squash-Merge, kein Auto-Merge.
 - **Automatisierung:** von Anfang an über GitHub Actions: Der Produkt-Chef kommentiert `/opencode` im Ticket (auch am Handy), der Agent öffnet einen Pull Request. Nur Kommentare des Repo-Besitzers starten ihn. Anleitung: `.opencode/README.md`.
-- **Agent:** zuerst genau einer, „Entwickler“. **Modell: DeepSeek über OpenRouter**, **V4.1 Flash** als Standard, **V4 Pro**, wenn Flash zweimal scheitert oder das Ticket das Label `schwer` hat. Ausgaben-Limit ca. 20 €/Monat.
+- **Agent:** zuerst genau einer, „Entwickler“. **Modell: DeepSeek über OpenRouter**, immer **V4.1 Flash**. Richtig schwere Aufgaben setzt Claude selbst um (Label `schwer`), alles Einfache geht kostensparend an den Agenten. Ausgaben-Limit ca. 20 €/Monat.
 - **Regeln:** `AGENTS.md` ist die einzige Regelquelle, `CLAUDE.md` bindet sie ein.
 
 ---
@@ -343,3 +343,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
 - **2026-12-09 – Agent per Handy:** Die Stufe „von Hand am Rechner“ entfällt, damit kein Arbeitsrechner nötig ist. Der Agent läuft in GitHub Actions
   (`.github/workflows/agent.yml`), gestartet per Kommentar `/opencode`, nur durch den Repo-Besitzer. Schlüssel als GitHub-Secret mit Ausgaben-Limit bei OpenRouter.
   Modelle geprüft: `openrouter/deepseek/deepseek-v4.1-flash` (Standard), `openrouter/deepseek/deepseek-v4-pro` (Label `schwer`).
+- **2026-12-09 – Nur DeepSeek Flash:** Der Agent nutzt immer DeepSeek V4.1 Flash, kein V4 Pro. Richtig schwere Aufgaben (Label `schwer`) setzt Claude selbst um.
+  Leitlinie: kostensparend, alles Einfache an den Agenten auslagern.

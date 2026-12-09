@@ -33,7 +33,7 @@ Tipp: Im Browser-Menü „Desktop-Version“ anhaken, dann sind alle Knöpfe sic
 
 **Wichtig:**
 - Nur Kommentare von dir starten den Agenten. Kommentare von anderen werden ignoriert.
-- Tickets mit dem Label `schwer` nutzen automatisch DeepSeek V4 Pro statt V4.1 Flash.
+- Der Agent nutzt immer DeepSeek V4.1 Flash. Tickets mit dem Label `schwer` setzt Claude selbst um; dort antwortet der Workflow nur mit einem Hinweis.
 - Pull Requests, die der Agent öffnet, starten die CI nicht automatisch (eine GitHub-Regel für Bots).
   Deshalb prüft der Agent-Workflow selbst mit `npm run check` und schreibt das Ergebnis in den Pull Request.
 
