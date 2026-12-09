@@ -307,6 +307,8 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 - **Automatisierung:** von Anfang an über GitHub Actions: Der Produkt-Chef kommentiert `/opencode` im Ticket (auch am Handy), der Agent öffnet einen Pull Request. Nur Kommentare des Repo-Besitzers starten ihn. Anleitung: `.opencode/README.md`.
 - **Agent:** zuerst genau einer, „Entwickler“. **Modell: DeepSeek über OpenRouter**, immer **V4.1 Flash**. Richtig schwere Aufgaben setzt Claude selbst um (Label `schwer`), alles Einfache geht kostensparend an den Agenten. Ausgaben-Limit ca. 20 €/Monat.
 - **Regeln:** `AGENTS.md` ist die einzige Regelquelle, `CLAUDE.md` bindet sie ein.
+- **Arbeitsteilung (Erfahrung aus dem Simulator-Vergleich):** Genau beschriebene Tickets mit festen Tests löst DeepSeek zuverlässig. Den Aufbau eines Systems gibt Claude vor:
+  Bei Grundbausteinen liefert Claude Gerüst und Schnittstellen (welche Dateien, wo der Zustand gebündelt ist), DeepSeek füllt sie aus.
 
 ---
 
@@ -350,3 +352,10 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Verglichen werden Tests, Regeltreue, Lesbarkeit, Umfang, Kampfgefühl (Simulation) und Kosten. Ziel: ein Maßstab, wie groß und schwer Tickets für DeepSeek sein dürfen.
 - **2026-12-09 – Kampfregeln:** Jede Konter-Art hat genau eine feste Wirkung, wenn sie nicht gekontert wird (Unterbrechen: Gruppenschaden, Fluch: Schaden über Zeit,
   Panzer: Boss nimmt weniger Schaden, Wutanfall: Boss macht mehr Schaden). Deshalb schlafen Morlas Schlafsporen nicht mehr ein, sie treffen die ganze Gruppe. Details in `src/core/types.ts` (MechanicData).
+- **2026-12-09 – Ergebnis Simulator-Vergleich:** Beide Fassungen bestehen alle 40 Tests und halten die Regeln ein. Sie rechnen fast gleich: In 443 von 450 Testkämpfen
+  stimmen Sieger und Rundenzahl überein, der Rest sind nur andere Würfel-Reihenfolgen. DeepSeek brauchte 5 Minuten, 812 Zeilen, lange Übergabe-Listen (9 Werte pro Funktion),
+  eine Datei bei 249 von 250 Zeilen. Claude: 476 Zeilen, Kampfzustand gebündelt in `Battle`. Gemergt wird Claudes Fassung, weil der Simulator das Herzstück ist, das noch
+  viel erweitert wird. Folgerung: siehe „Arbeitsteilung“ in Abschnitt 13.
+  Kosten bei OpenRouter für alle Agent-Läufe bis hier (Tickets #1, #3, #5): zusammen 0,03 $ (459 000 Token, 72 % aus dem Zwischenspeicher).
+- **2026-12-09 – Balancing-Befund:** Mit den jetzigen Zahlen gewinnt die Startgruppe jeden Kampf der Moosgrotte zu 100 %, auch Morla auf Level 1 ohne Unterbrecher
+  (`npm run messung:kampf`). Morla und die Diener werden beim Balancing deutlich stärker.
