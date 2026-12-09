@@ -292,6 +292,9 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 - Ordner: `src/core`, `src/systems`, `src/data`, `src/ui`, `src/scene`, `tests`, `tools`.
 - **CI** bei jedem Pull Request: strenges `tsc`, Vitest, ESLint, keine Datei über 250 Zeilen, die Logik importiert nie UI oder Szene.
 - **Speichern:** ein Spielstand im Browser, automatisch nach jedem Tag; Meta (Gildenlevel, Chronik) getrennt gespeichert.
+- **Oberfläche ↔ Spiel (Ticket #24):** Bildschirme sprechen nur mit `src/ui/gameState.svelte.ts`. Das hält das `Game`, speichert nach jeder Änderung automatisch
+  (`SaveManager`, Speicherort von außen, `SAVE_VERSION` in `src/data/save.ts`) und liefert einfache Ansichten (`HeroView` in `src/ui/views.ts`), sodass Bildschirme den
+  Spielzustand nie direkt verändern. Bausteine: `HeroCard`, `XpBar`. Jeder Bildschirm hat eine eigene Datei, damit Tickets parallel laufen können.
 - **Balancing-Bot** von Anfang an: spielt eine ganze Saison ohne Oberfläche und misst Kill-Tage und Platzierung.
 - **Sprache:** nur Deutsch, alle Texte aber in `src/data/texts.ts` (Englisch später möglich).
 - **Veröffentlichung:** GitHub Pages aus `main` (Repo ist öffentlich).
@@ -397,8 +400,3 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   bisher nur langsam. **Offen:** Wenn Dungeon 2 und der Raid stehen, prüfen, ob mehr Kisten nötig sind (z.B. eine je gewonnener Begegnung).
 - **2026-12-09 – Jedes Ticket über seinen eigenen PR:** PR #20 (Tag-Ablauf) war auf den noch offenen Agent-PRs #15–#19 aufgebaut und hat deren Code beim Merge mitgenommen.
   Dadurch blieben #15–#19 und die Tickets #9–#13 offen, obwohl ihr Code schon auf `main` war. Der Produkt-Chef verlor so den Überblick. Neue Regel in Abschnitt 13.
-- **2026-12-09 – UI-Gerüst und Speichern (Ticket #24):** Die Oberfläche spricht nur mit `src/ui/gameState.svelte.ts`. Das hält das `Game`, speichert nach jeder Änderung
-  automatisch (`SaveManager`, Speicherort von außen, im Browser `localStorage`, `SAVE_VERSION` in `src/data/save.ts`) und stellt den Stand als einfache Ansichten bereit
-  (`HeroView` in `src/ui/views.ts`), sodass Bildschirme den Spielzustand nie direkt verändern. Bausteine: `HeroCard`, `XpBar`. Bildschirme als vorläufige Fassungen:
-  `TopBar`, `GroupScreen`, `DayEndScreen`; jeder wird in Runde 2 von einem eigenen Ticket fertig gebaut. Alle Texte für Runde 2 stehen schon in `src/data/texts.ts`,
-  damit die drei Tickets nicht dieselbe Datei ändern.
