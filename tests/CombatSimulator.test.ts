@@ -147,7 +147,7 @@ describe('simulateBattle: Mechaniken und Konter', () => {
     const plain = simulateBattle(heroesPlain, [makeEnemy({ maxHealth: 1_000_000, power: 10 })], new Random(10));
     const angry = simulateBattle(heroesAngry, [makeEnemy({
       maxHealth: 1_000_000, power: 10,
-      mechanics: [{ id: 'wut', name: 'Hitzeanfall', counter: 'calm', everyRounds: 3, power: 2, duration: 2 }],
+      mechanics: [{ id: 'wut', name: 'Hitzeanfall', counter: 'calm', everyRounds: 4, power: 4, duration: 3 }],
     })], new Random(10));
     expect(damageTakenByHeroes(angry, heroesAngry)).toBeGreaterThan(damageTakenByHeroes(plain, heroesPlain));
   });
