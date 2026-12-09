@@ -346,3 +346,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
 - **2026-12-09 – Nur DeepSeek Flash:** Der Agent nutzt immer DeepSeek V4.1 Flash, kein V4 Pro. Richtig schwere Aufgaben (Label `schwer`) setzt Claude selbst um.
   Leitlinie: kostensparend, alles Einfache an den Agenten auslagern.
 - **2026-12-09 – Feste Modell-Version:** Der Agent nutzt `openrouter/deepseek/deepseek-v4.1-flash-1017` (beliebteste Version bei OpenRouter, feste Version statt „immer die neueste“).
+- **2026-12-09 – Experiment Kampf-Simulator:** Der Simulator wird zweimal gebaut, von DeepSeek (Ticket) und von Claude, mit denselben Tests.
+  Verglichen werden Tests, Regeltreue, Lesbarkeit, Umfang, Kampfgefühl (Simulation) und Kosten. Ziel: ein Maßstab, wie groß und schwer Tickets für DeepSeek sein dürfen.
