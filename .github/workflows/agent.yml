@@ -57,6 +57,13 @@ jobs:
       - name: Rückmeldung im Ticket
         run: gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Der Entwickler-Agent legt los. [Fortschritt ansehen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
 
+      - name: Schlüssel vorhanden?
+        run: |
+          if [ -z "$OPENROUTER_API_KEY" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖❌ Das Secret OPENROUTER_API_KEY fehlt. Bitte unter Settings → Secrets and variables → **Actions** → Reiter **Secrets** → New repository secret anlegen (genau dieser Name)."
+            exit 1
+          fi
+
       - uses: actions/checkout@v4
         with:
           ref: main
