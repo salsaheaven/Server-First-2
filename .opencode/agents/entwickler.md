@@ -1,7 +1,7 @@
 ---
 description: Setzt genau ein Ticket (GitHub Issue) um und öffnet einen Pull Request. Hält sich streng an AGENTS.md.
 mode: primary
-model: openrouter/deepseek/deepseek-v4-flash
+model: openrouter/deepseek/deepseek-v4.1-flash
 temperature: 0.2
 ---
 

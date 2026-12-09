@@ -304,8 +304,8 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 - **Tickets** als GitHub Issues mit Vorlage (Ziel, Dateien, Schnittstelle, „Fertig wenn“, „Nicht“), klein: eine Datei bzw. ein Konzept.
 - **Test zuerst:** Claude schreibt für Logik-Tickets vorher Typen und Tests. Bei UI-Tickets gelten Screenshot und Spieltest.
 - **Ablauf:** pro Ticket ein Zweig und ein Pull Request nach `main`, CI-Grün + Review durch Claude + Merge durch den Produkt-Chef, Squash-Merge, kein Auto-Merge.
-- **Automatisierung in Stufen:** zuerst von Hand (Ticket in OpenCode kopieren), nach 3–5 Tickets über GitHub.
-- **Agent:** zuerst genau einer, „Entwickler“. **Modell: DeepSeek über OpenRouter**, **V4 Flash** als Standard, **V4 Pro**, wenn Flash zweimal scheitert oder das Ticket das Label `schwer` hat. Ausgaben-Limit ca. 20 €/Monat.
+- **Automatisierung:** von Anfang an über GitHub Actions: Der Produkt-Chef kommentiert `/opencode` im Ticket (auch am Handy), der Agent öffnet einen Pull Request. Nur Kommentare des Repo-Besitzers starten ihn. Anleitung: `.opencode/README.md`.
+- **Agent:** zuerst genau einer, „Entwickler“. **Modell: DeepSeek über OpenRouter**, **V4.1 Flash** als Standard, **V4 Pro**, wenn Flash zweimal scheitert oder das Ticket das Label `schwer` hat. Ausgaben-Limit ca. 20 €/Monat.
 - **Regeln:** `AGENTS.md` ist die einzige Regelquelle, `CLAUDE.md` bindet sie ein.
 
 ---
@@ -340,3 +340,6 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   klar anzeigen, was fehlt und wann es kommt; nur das Ende ist gesperrt, nie der Anfang. Raid-Reihenfolge dafür umgestellt (Sturmzwillinge und Nebelmotte zuerst).
 - **2026-12-07 – Slice-Inhalte geprüft:** 4 Startklassen mit Fähigkeiten, Startgruppe (Kaffeetank, OmaGerda, xXSchattenXx, Messerjoe, Funkelfee),
   Moosgrotte mit Trash und Morla, Sturmzwillinge mit Doppelzauber und Sturmbund, Ton und Gilden-Chat.
+- **2026-12-09 – Agent per Handy:** Die Stufe „von Hand am Rechner“ entfällt, damit kein Arbeitsrechner nötig ist. Der Agent läuft in GitHub Actions
+  (`.github/workflows/agent.yml`), gestartet per Kommentar `/opencode`, nur durch den Repo-Besitzer. Schlüssel als GitHub-Secret mit Ausgaben-Limit bei OpenRouter.
+  Modelle geprüft: `openrouter/deepseek/deepseek-v4.1-flash` (Standard), `openrouter/deepseek/deepseek-v4-pro` (Label `schwer`).

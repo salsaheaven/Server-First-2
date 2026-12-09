@@ -1,25 +1,43 @@
-# OpenCode einrichten (einmalig, auf deinem Rechner)
+# Entwickler-Agent einrichten und benutzen (alles am Handy)
 
-> Diese Konfiguration wurde ohne Zugriff auf die OpenCode-Doku geschrieben.
-> Die mit ⚠️ markierten Stellen beim ersten Start prüfen.
+Der Agent läuft auf GitHub (GitHub Actions), nicht auf deinem Rechner. Du steuerst ihn mit Kommentaren in Tickets.
+Er nutzt DeepSeek über OpenRouter. Der Workflow steht in `.github/workflows/agent.yml`.
 
-1. OpenCode installieren (siehe opencode.ai).
-2. OpenRouter-Konto anlegen, Guthaben aufladen (Limit ca. 20 €/Monat), API-Schlüssel erstellen.
-3. Im Projektordner `opencode auth login` ausführen, „OpenRouter“ wählen, Schlüssel eingeben.
-   Der Schlüssel landet in deinem Benutzerordner, **nie im Repo** (das Repo ist öffentlich).
-4. ⚠️ Mit `opencode models` prüfen, wie die DeepSeek-Modelle genau heißen
-   (erwartet: `openrouter/deepseek/deepseek-v4-flash` und `…-v4-pro`), und die ID in
-   `opencode.json` sowie `.opencode/agents/entwickler.md` anpassen.
-5. ⚠️ Prüfen, ob der Agent „entwickler“ erscheint (Tab-Taste wechselt den Agenten).
-   Falls nicht: Ordner `.opencode/agents/` in `.opencode/agent/` umbenennen (ältere Versionen).
+## Einmalig einrichten
 
-## Ein Ticket umsetzen (Stufe 1, von Hand)
+Am besten im **Handy-Browser** (Chrome oder Safari), nicht in der GitHub-App: Die Einstellungen eines Repos gibt es nur auf der Webseite.
+Tipp: Im Browser-Menü „Desktop-Version“ anhaken, dann sind alle Knöpfe sichtbar.
 
-```
-git checkout main && git pull
-opencode
-```
-Agent „entwickler“ wählen und schreiben: „Setz Ticket #12 um“ (Ticket-Text hineinkopieren).
-Danach Pull Request öffnen, Claude prüft, du mergst.
+### 1. OpenRouter-Schlüssel anlegen
+1. Auf openrouter.ai ein Konto anlegen und Guthaben aufladen (z.B. 20 €).
+2. Unter **Keys** einen neuen Schlüssel erstellen. Dabei ein **Credit Limit** setzen (z.B. 20). Mehr kann dieser Schlüssel dann nie verbrauchen.
+3. Den Schlüssel kopieren. Er wird nur einmal angezeigt. **Nirgendwo anders einfügen** als in Schritt 2.
 
-Für Tickets mit dem Label `schwer`: Modell auf DeepSeek V4 Pro umstellen.
+### 2. Schlüssel als Secret bei GitHub speichern
+1. github.com/salsaheaven/Server-First-2 öffnen → **Settings** (Zahnrad-Reiter oben, evtl. nach rechts wischen).
+2. Links (bzw. im Menü) **Secrets and variables** → **Actions**.
+3. **New repository secret**: Name `OPENROUTER_API_KEY`, Wert = der Schlüssel → **Add secret**.
+
+### 3. GitHub Actions erlauben, Pull Requests zu öffnen
+1. **Settings** → **Actions** → **General**.
+2. Ganz unten bei **Workflow permissions**: Haken bei **„Allow GitHub Actions to create and approve pull requests“** → **Save**.
+
+## Ein Ticket umsetzen lassen (GitHub-App oder Browser)
+
+1. Das Ticket (Issue) öffnen, das Claude angelegt hat.
+2. Kommentieren: `/opencode`
+   (Optional mit Hinweis dahinter, z.B. `/opencode achte auf die Kommentare`.)
+3. Nach wenigen Sekunden antwortet der Agent im Ticket mit „legt los“ und einem Link zum Fortschritt.
+4. Nach einigen Minuten kommt „Fertig“ mit dem Link zum Pull Request. Darin steht, ob `npm run check` grün ist.
+5. Claude prüft den Pull Request. Danach mergst du ihn (Knopf **Squash and merge**).
+
+**Wichtig:**
+- Nur Kommentare von dir starten den Agenten. Kommentare von anderen werden ignoriert.
+- Tickets mit dem Label `schwer` nutzen automatisch DeepSeek V4 Pro statt V4.1 Flash.
+- Pull Requests, die der Agent öffnet, starten die CI nicht automatisch (eine GitHub-Regel für Bots).
+  Deshalb prüft der Agent-Workflow selbst mit `npm run check` und schreibt das Ergebnis in den Pull Request.
+
+## Kosten
+
+- GitHub Actions ist für öffentliche Repos kostenlos.
+- DeepSeek kostet pro Ticket meist nur Cent-Beträge. Den Verbrauch siehst du auf openrouter.ai unter **Activity**.

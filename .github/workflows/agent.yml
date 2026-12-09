@@ -1,0 +1,117 @@
+# Entwickler-Agent: Kommentiere in einem Ticket (Issue) "/opencode", dann setzt DeepSeek
+# das Ticket mit OpenCode um und öffnet einen Pull Request.
+#
+# Sicherheit:
+# - Startet NUR, wenn der Besitzer des Repos kommentiert. Kommentare von anderen werden ignoriert.
+# - Der API-Schlüssel liegt als Secret OPENROUTER_API_KEY bei GitHub und ist nie im Code.
+# - Texte aus dem Ticket werden nur über Umgebungsvariablen weitergegeben, nie direkt in Befehle eingesetzt.
+# - Der Agent kann nicht mergen. Auf main kommt nur, was du selbst mergst.
+name: Agent
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: agent-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  develop:
+    if: >-
+      github.event.issue.pull_request == null &&
+      startsWith(github.event.comment.body, '/opencode') &&
+      github.event.comment.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      ISSUE_NUMBER: ${{ github.event.issue.number }}
+      ISSUE_TITLE: ${{ github.event.issue.title }}
+      ISSUE_BODY: ${{ github.event.issue.body }}
+      COMMENT_BODY: ${{ github.event.comment.body }}
+      IS_HARD: ${{ contains(github.event.issue.labels.*.name, 'schwer') }}
+    steps:
+      - name: Rückmeldung im Ticket
+        run: gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Der Entwickler-Agent legt los. [Fortschritt ansehen]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten und OpenCode installieren
+        run: |
+          npm ci
+          npm install -g opencode-ai@1.19.6
+
+      - name: Zweig anlegen
+        run: |
+          git config user.name "Entwickler-Agent"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "ticket-$ISSUE_NUMBER-$GITHUB_RUN_ID"
+
+      - name: Modell wählen (Label "schwer" = DeepSeek V4 Pro)
+        run: |
+          if [ "$IS_HARD" = "true" ]; then
+            echo "MODEL=openrouter/deepseek/deepseek-v4-pro" >> "$GITHUB_ENV"
+          else
+            echo "MODEL=openrouter/deepseek/deepseek-v4.1-flash" >> "$GITHUB_ENV"
+          fi
+
+      - name: Ticket als Datei ablegen
+        run: |
+          TICKET_FILE="$RUNNER_TEMP/ticket.md"
+          {
+            printf '# Ticket #%s: %s\n\n' "$ISSUE_NUMBER" "$ISSUE_TITLE"
+            printf '%s\n\n' "$ISSUE_BODY"
+            printf '## Zusätzlicher Hinweis aus dem Kommentar\n\n%s\n' "${COMMENT_BODY#/opencode}"
+          } > "$TICKET_FILE"
+          echo "TICKET_FILE=$TICKET_FILE" >> "$GITHUB_ENV"
+
+      - name: Agent arbeitet
+        run: |
+          opencode run --agent entwickler --model "$MODEL" --auto \
+            --file "$TICKET_FILE" \
+            "Setz das Ticket in der angehängten Datei um. Halte dich an AGENTS.md. Benutze keine git-Befehle und öffne keinen Pull Request, das erledigt der Workflow. Schließe mit 3–5 einfachen deutschen Sätzen ab, was du geändert hast." \
+            | tee "$RUNNER_TEMP/agent-output.txt"
+
+      - name: Prüfen (npm run check)
+        id: check
+        continue-on-error: true
+        run: npm run check 2>&1 | tee "$RUNNER_TEMP/check-output.txt"
+
+      - name: Pull Request öffnen
+        env:
+          CHECK_RESULT: ${{ steps.check.outcome }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Der Agent hat nichts geändert. Vermutlich war etwas unklar, siehe [Protokoll]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+            exit 0
+          fi
+          git add -A
+          git commit -m "Ticket #$ISSUE_NUMBER: $ISSUE_TITLE"
+          git push -u origin HEAD
+          if [ "$CHECK_RESULT" = "success" ]; then CHECK_LINE="✅ \`npm run check\` ist grün."; else CHECK_LINE="❌ \`npm run check\` ist rot, siehe unten."; fi
+          {
+            printf 'Closes #%s\n\n' "$ISSUE_NUMBER"
+            printf 'Modell: `%s`\n\n%s\n\n' "$MODEL" "$CHECK_LINE"
+            printf '## Bericht des Agenten\n\n'
+            tail -n 40 "$RUNNER_TEMP/agent-output.txt"
+            printf '\n\n<details><summary>Ausgabe von npm run check</summary>\n\n```\n'
+            tail -n 60 "$RUNNER_TEMP/check-output.txt"
+            printf '\n```\n</details>\n'
+          } > "$RUNNER_TEMP/pr-body.md"
+          PR_URL=$(gh pr create --repo "$GITHUB_REPOSITORY" --base main \
+            --title "Ticket #$ISSUE_NUMBER: $ISSUE_TITLE" --body-file "$RUNNER_TEMP/pr-body.md")
+          gh issue comment "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --body "🤖 Fertig: $PR_URL"
