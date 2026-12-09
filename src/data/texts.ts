@@ -14,6 +14,7 @@ export const TEXTS = {
     friday: 'Freitag', saturday: 'Samstag', sunday: 'Sonntag',
   },
   roles: { tank: 'Tank', healer: 'Heiler', damage: 'Schaden' },
+  slots: { weapon: 'Waffe', armor: 'Rüstung', trinket: 'Schmuck' },
   classIcons: {
     guardian: '🛡️', bearwarden: '🐻', priestess: '✨', shaman: '🌿',
     rogue: '🗡️', berserker: '🪓', mage: '🔮', huntress: '🏹',
@@ -56,6 +57,7 @@ export const TEXTS = {
     encounters: '{won} von {total} Begegnungen geschafft',
     noDungeon: 'Heute kein Dungeon: Alle haben trainiert.',
     chest: 'Kiste',
+    chestItem: '{slot} ({rarity}) · Item-Level {itemLevel}',
     chestFor: '+{upgrade} Item-Level für {name}',
     chestGifted: 'Niemand brauchte es: an einen Gast-Spieler verschenkt.',
     dungeon: 'Dungeon',

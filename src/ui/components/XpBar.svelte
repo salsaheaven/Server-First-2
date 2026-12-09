@@ -1,4 +1,4 @@
-<!-- XpBar: ein EP-Balken, der sich weich füllt, wenn sich der Wert ändert.
+<!-- XpBar: ein EP-Balken, der sich weich füllt: beim Erscheinen von leer bis zum Wert und danach bei jeder Änderung.
      value = aktuelle EP, max = EP bis zum nächsten Level (0 = Max-Level, Balken voll). -->
 <script lang="ts">
   interface Props {
@@ -11,10 +11,21 @@
 
   // Füllstand in Prozent (0 bis 100).
   const percent = $derived(max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 100);
+
+  // Angezeigter Füllstand: startet bei 0 und folgt dem echten Wert einen Bildaufbau später,
+  // damit sich der Balken sichtbar füllt (die Bewegung macht die CSS-Übergangszeit).
+  let shown = $state(0);
+  $effect(() => {
+    const target = percent;
+    const frame = requestAnimationFrame(() => {
+      shown = target;
+    });
+    return () => cancelAnimationFrame(frame);
+  });
 </script>
 
 <div class="xp-bar" role="progressbar" aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
-  <div class="fill" style:width="{percent}%"></div>
+  <div class="fill" style:width="{shown}%"></div>
   {#if label}
     <span class="label">{label}</span>
   {/if}
