@@ -380,3 +380,6 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   - **Beute verteilen:** Upgrade = Item-Level des neuen Items minus Item-Level im selben Platz (leer = 0). Das Item geht an den Helden mit dem größten Upgrade
     (bei Gleichstand der erste in der Liste). Ist es für niemanden ein Upgrade (> 0), wird es verschenkt. Ein ersetztes Item wird ebenfalls verschenkt.
   - **Kalender:** Tag 1 ist ein Montag, 6 Wochen à 7 Tage, Samstag und Sonntag sind Raid-Tage, nach Tag 42 ist die Saison vorbei.
+- **2026-12-09 – Ausrüstung bleibt automatisch:** Dungeon-Beute wird weiter automatisch verteilt (größtes Item-Level-Upgrade), Raid-Beute wählt der Spieler („1 aus 3“).
+  Bewusst kein Vorrang für einzelne Helden und keine Auswahl bei Kisten. Nach dem ersten Handy-Test prüfen, ob die Wahl fehlt;
+  mögliche kleine Lösungen wären „Vorrang für einen Helden“ oder „Kiste zeigt 2–3 Kandidaten“.
