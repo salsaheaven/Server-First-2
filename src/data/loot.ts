@@ -19,3 +19,10 @@ export const CHEST_PITY: { chestsWithoutRare: number; minRarity: RarityId } = {
   chestsWithoutRare: 7,
   minRarity: 'blue',
 };
+
+// Raid-Beute „1 aus 3“ (KONZEPT.md, Abschnitt 5.3): so viele Karten, und wie oft eine Seltenheit pro Karte kommt (Summe 100).
+// Orange gibt es nur hier.
+export const RAID_LOOT: { choices: number; rarityWeights: Readonly<Record<RarityId, number>> } = {
+  choices: 3,
+  rarityWeights: { grey: 0, white: 0, green: 0, blue: 60, purple: 35, orange: 5 },
+};
