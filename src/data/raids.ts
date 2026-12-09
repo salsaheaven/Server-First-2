@@ -1,7 +1,9 @@
 // Zahlen und Inhalte rund um den Raid (KONZEPT.md, Abschnitt 7.1).
 // Alle Zahlen sind Startwerte fürs Balancing.
 
-import type { ClassId, Role } from '../core/types';
+import type { ClassId, RaidData, Role } from '../core/types';
+import { BLITZ, DONNER } from './enemies';
+import { ONE_BY_ONE } from './tactics';
 
 // Größe und Aufbau eines Raids: 10 Spieler = 2 Gruppen, also 2 Tanks, 2 Heiler, 6 Schaden.
 export const RAID_ROLES: Readonly<Record<Role, number>> = {
@@ -34,5 +36,22 @@ export const RAID_GUESTS: Readonly<Record<Role, readonly RaidGuestData[]>> = {
     { name: 'Pfeilchen', classId: 'huntress' },
     { name: 'Axtanne', classId: 'berserker' },
     { name: 'Schleichkatze', classId: 'rogue' },
+  ],
+};
+
+// EP am Raid-Tag für jeden eigenen Helden im Raid (Gäste bekommen nichts):
+// perAttempt, sobald der Raid mindestens einen Boss versucht hat, plus killBonus je gelegtem Boss.
+export const RAID_XP = {
+  perAttempt: 200,
+  killBonus: 100,
+} as const;
+
+// Der Raid in Version 1 (KONZEPT.md, Abschnitt 7.2). Bisher ist nur Boss 1 fertig, die anderen folgen.
+// lootItemLevel ist das Grund-Item-Level der Beute „1 aus 3“ (dazu kommt der Zuschlag der Seltenheit).
+export const WOLKENZITADELLE: RaidData = {
+  id: 'wolkenzitadelle',
+  name: 'Die Wolkenzitadelle',
+  bosses: [
+    { id: 'sturmzwillinge', name: 'Die Sturmzwillinge', enemies: [BLITZ, DONNER], bossTactic: ONE_BY_ONE, lootItemLevel: 8 },
   ],
 };

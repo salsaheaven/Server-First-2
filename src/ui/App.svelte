@@ -1,16 +1,22 @@
 <!-- App: der oberste Bildschirm. Zeigt immer die Kopfleiste und darunter den aktuellen Bildschirm
-     (Gruppe aufstellen oder Tagesabschluss). Welcher Bildschirm dran ist, steht in gameState.screen. -->
+     (Gruppe aufstellen bzw. am Wochenende Raid, Raid-Beute oder Tagesabschluss). Welcher Bildschirm dran ist, steht in gameState.screen. -->
 <script lang="ts">
   import TopBar from './components/TopBar.svelte';
   import { gameState } from './gameState.svelte';
   import DayEndScreen from './screens/DayEndScreen.svelte';
   import GroupScreen from './screens/GroupScreen.svelte';
+  import RaidLootScreen from './screens/RaidLootScreen.svelte';
+  import RaidScreen from './screens/RaidScreen.svelte';
 </script>
 
 <main>
   <TopBar />
   {#if gameState.screen === 'dayEnd'}
     <DayEndScreen />
+  {:else if gameState.screen === 'raidLoot'}
+    <RaidLootScreen />
+  {:else if gameState.raidDay}
+    <RaidScreen />
   {:else}
     <GroupScreen />
   {/if}

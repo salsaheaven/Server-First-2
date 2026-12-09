@@ -238,3 +238,6 @@ export interface DungeonRunResult {
 
 // Die Typen für den Tag-Ablauf stehen in dayTypes.ts (eigene Datei, damit diese hier kurz bleibt).
 export type { ChestResult, DayReport, DayTask, GroupAssignment, GroupProblem, HeroDayResult } from './dayTypes';
+export type {
+  DayChoices, PendingRaidLoot, RaidAttempt, RaidBossData, RaidData, RaidDayResult, RaidGuestView, RaidMechanicView, RaidStatus,
+} from './raidTypes';

@@ -2,6 +2,7 @@
 // Die Bildschirme bekommen nur diese Daten und können den Spielzustand so nie aus Versehen verändern.
 
 import type { ClassId, HeroRarityId, Role } from '../core/types';
+import { WOLKENZITADELLE } from '../data/raids';
 import { TEXTS } from '../data/texts';
 import type { Hero } from '../systems/Hero';
 
@@ -50,4 +51,15 @@ export function fillText(template: string, values: Record<string, string | numbe
     const value = values[key];
     return value === undefined ? match : String(value);
   });
+}
+
+// Der Name eines Raid-Bosses (z.B. „Die Sturmzwillinge“). Unbekannte ids zeigen einfach die id.
+export function getRaidBossName(bossId: string): string {
+  return WOLKENZITADELLE.bosses.find((boss) => boss.id === bossId)?.name ?? bossId;
+}
+
+// Der erklärende Satz zu einer Boss-Taktik (leer, wenn es keinen gibt).
+export function getTacticHint(tacticId: string): string {
+  const hints: Readonly<Record<string, string>> = TEXTS.raid.tacticHints;
+  return hints[tacticId] ?? '';
 }

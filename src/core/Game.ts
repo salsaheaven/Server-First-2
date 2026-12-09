@@ -1,17 +1,19 @@
 // Game: hält den ganzen Spielzustand einer Saison zusammen (Tag, Kader, Gruppe, Kisten-Pity, Zufall)
-// und spielt mit endDay() einen Tag durch (KONZEPT.md, Abschnitte 2 und 3.2).
+// und spielt mit endDay() einen Tag durch (KONZEPT.md, Abschnitte 2, 3.2 und 7): Mo–Fr Dungeon, Sa/So Raid.
 // Die Oberfläche ruft nur Methoden von Game auf und verändert den Zustand nie direkt.
 // Es gibt keine Spieluhr: Alles, was Zeit braucht, passiert in endDay().
 
-import type { ChestResult, DayReport, DungeonData, DungeonRunResult, GroupAssignment, GroupProblem, HeroDayResult } from './types';
+import type { ChestResult, DayChoices, DayReport, DungeonData, GroupAssignment, GroupProblem, HeroDayResult, RaidStatus } from './types';
 import { Random, type RandomSaveData } from './Random';
-import { DUNGEONS, TRAINING_XP_SHARE } from '../data/dungeons';
+import { WOLKENZITADELLE } from '../data/raids';
 import { getWeek, getWeekday, isRaidDay, isSeasonOver } from '../systems/Calendar';
-import { runDungeon } from '../systems/DungeonRun';
+import { playDungeonDay, playRaidDay, type DayContext } from '../systems/DayPlay';
 import { checkGroup } from '../systems/GroupRules';
 import { Hero, type HeroSaveData } from '../systems/Hero';
 import { assignItem } from '../systems/ItemAssignment';
 import { LootSystem, type LootSaveData } from '../systems/LootSystem';
+import type { RaidLootOffer } from '../systems/RaidLoot';
+import { RaidSeason, type RaidSeasonSaveData } from '../systems/RaidSeason';
 import { createStartGroup } from '../systems/StartGroup';
 
 // So wird ein Spielstand gespeichert und wieder geladen.
@@ -22,6 +24,7 @@ export interface GameSaveData {
   loot: LootSaveData;
   random: RandomSaveData;
   chestCount: number;   // so viele Kisten wurden schon geöffnet (für eindeutige Item-ids)
+  raid: RaidSeasonSaveData;
 }
 
 // Der Zustand, aus dem ein Game besteht (gebündelt, damit der Konstruktor kurz bleibt).
@@ -32,30 +35,9 @@ interface GameState {
   loot: LootSystem;
   random: Random;
   chestCount: number;
+  raid: RaidSeason;
 }
 
-// Sucht einen Dungeon nach id. Eine unbekannte id ist ein Programmierfehler.
-function getDungeon(id: string): DungeonData {
-  const dungeon = DUNGEONS.find((entry) => entry.id === id);
-  if (dungeon === undefined) {
-    throw new Error(`Game: Unbekannter Dungeon "${id}".`);
-  }
-  return dungeon;
-}
-
-// Der erste Dungeon: Nach ihm richtet sich das Training, solange keine Gruppe unterwegs ist.
-function getFirstDungeon(): DungeonData {
-  const dungeon = DUNGEONS[0];
-  if (dungeon === undefined) {
-    throw new Error('Game: Es gibt keinen Dungeon.');
-  }
-  return dungeon;
-}
-
-// EP eines vollen Laufs durch einen Dungeon (alle Begegnungen plus Boss-Zuschlag).
-function fullRunXp(dungeon: DungeonData): number {
-  return dungeon.encounters.length * dungeon.xpPerEncounter + dungeon.xpBossBonus;
-}
 
 export class Game {
   private state: GameState;
@@ -73,6 +55,7 @@ export class Game {
       loot: new LootSystem(),
       random: new Random(seed),
       chestCount: 0,
+      raid: RaidSeason.start(WOLKENZITADELLE),
     });
   }
 
@@ -113,59 +96,58 @@ export class Game {
     this.state.group = assignment === undefined ? undefined : { ...assignment, heroIds: [...assignment.heroIds] };
   }
 
+  // Der nächste Raid-Boss mit Bestwert, Mechaniken und wählbaren Taktiken (undefined: diese Woche liegen alle).
+  getRaidStatus(): RaidStatus | undefined {
+    return this.state.raid.getStatus();
+  }
+
+  // Die Beute „1 aus 3“, die nach einem Boss-Kill noch vergeben werden muss (undefined: keine).
+  getPendingRaidLoot(): { bossId: string; offers: RaidLootOffer[] } | undefined {
+    return this.state.raid.getPendingOffers(this.state.heroes);
+  }
+
+  // Vergibt eine Karte der wartenden Beute (Index 0–2) an den Helden mit dem größten Upgrade.
+  chooseRaidLoot(index: number): ChestResult {
+    return this.state.raid.chooseLoot(index, this.state.heroes);
+  }
+
   // Spielt den aktuellen Tag durch und liefert den Tagesbericht. Danach ist der nächste Tag dran.
   // Montag–Freitag: Die Gruppe läuft ihren Dungeon, alle anderen trainieren, danach eine Kiste.
-  // Samstag/Sonntag: Raid (folgt in einem eigenen Ticket), bis dahin trainieren alle.
-  endDay(): DayReport {
+  // Samstag/Sonntag: Raid mit der gewählten Taktik; wer keinen Platz hat, trainiert.
+  // Wartet noch Raid-Beute, muss sie erst vergeben werden (Programmierfehler, die Oberfläche verhindert das).
+  endDay(choices: DayChoices = {}): DayReport {
     if (this.isSeasonOver()) {
       throw new Error('Game: Die Saison ist vorbei, es gibt keinen Tag mehr.');
     }
-    const day = this.state.day;
-    const group = isRaidDay(day) ? undefined : this.state.group;
-    const levelsBefore = new Map(this.state.heroes.map((hero) => [hero.id, hero.getLevel()]));
-
-    let dungeonRun: DungeonRunResult | undefined;
-    let chest: ChestResult | undefined;
-    let xpByHero = new Map<string, number>();
-
-    if (group === undefined) {
-      xpByHero = this.giveTrainingXp([], getFirstDungeon());
-    } else {
-      const dungeon = getDungeon(group.dungeonId);
-      dungeonRun = runDungeon(this.groupHeroes(group), dungeon, this.state.random);
-      xpByHero = this.giveTrainingXp(group.heroIds, dungeon);
-      for (const heroId of group.heroIds) {
-        this.findHero(heroId).addXp(dungeonRun.xpPerHero);
-        xpByHero.set(heroId, dungeonRun.xpPerHero);
-      }
-      chest = this.openChest(dungeon);
+    if (this.state.raid.hasPendingLoot()) {
+      throw new Error('Game: Erst die Raid-Beute vergeben.');
     }
+    const day = this.state.day;
+    const levelsBefore = new Map(this.state.heroes.map((hero) => [hero.id, hero.getLevel()]));
+    const context: DayContext = { heroes: this.state.heroes, random: this.state.random, openChest: (dungeon) => this.openChest(dungeon) };
+    const outcome = isRaidDay(day)
+      ? playRaidDay(context, this.state.raid, choices.tacticId)
+      : playDungeonDay(context, this.state.group);
 
     const heroes: HeroDayResult[] = this.state.heroes.map((hero) => ({
       heroId: hero.id,
-      task: group !== undefined && group.heroIds.includes(hero.id) ? 'dungeon' : 'training',
-      xpGained: xpByHero.get(hero.id) ?? 0,
+      task: outcome.taskByHero.get(hero.id) ?? 'training',
+      xpGained: outcome.xpByHero.get(hero.id) ?? 0,
       levelBefore: levelsBefore.get(hero.id) ?? hero.getLevel(),
       levelAfter: hero.getLevel(),
       itemLevelAfter: hero.getItemLevel(),
     }));
 
     this.state.day += 1;
-    return { day, weekday: getWeekday(day), week: getWeek(day), dungeonRun, chest, heroes, seasonOver: this.isSeasonOver() };
-  }
-
-  // Training: Alle Helden, die nicht in der Gruppe sind, bekommen einen Anteil der EP eines vollen Laufs durch den Dungeon.
-  // (Mit Gruppe zählt deren Dungeon, ohne Gruppe der erste Dungeon.) Liefert die EP je Held.
-  private giveTrainingXp(groupIds: readonly string[], dungeon: DungeonData): Map<string, number> {
-    const xp = Math.round(fullRunXp(dungeon) * TRAINING_XP_SHARE);
-    const result = new Map<string, number>();
-    for (const hero of this.state.heroes) {
-      if (!groupIds.includes(hero.id)) {
-        hero.addXp(xp);
-        result.set(hero.id, xp);
-      }
+    // Am Montag stehen die gelegten Raid-Bosse wieder auf.
+    if (!this.isSeasonOver() && getWeekday(this.state.day) === 'monday') {
+      this.state.raid.startNewWeek();
     }
-    return result;
+    return {
+      day, weekday: getWeekday(day), week: getWeek(day),
+      dungeonRun: outcome.dungeonRun, chest: outcome.chest, raid: outcome.raid,
+      heroes, seasonOver: this.isSeasonOver(),
+    };
   }
 
   // Öffnet die Kiste nach einem Dungeon-Lauf und gibt das Item dem Helden mit dem größten Upgrade im ganzen Kader.
@@ -179,20 +161,6 @@ export class Game {
     return { item, recipientId: assignment.recipient?.id, upgrade: assignment.upgrade, giftedItem: assignment.giftedItem };
   }
 
-  // Die Helden der Gruppe in der Reihenfolge der Gruppe.
-  private groupHeroes(group: GroupAssignment): Hero[] {
-    return group.heroIds.map((heroId) => this.findHero(heroId));
-  }
-
-  // Sucht einen Helden im Kader. Eine unbekannte id ist ein Programmierfehler.
-  private findHero(heroId: string): Hero {
-    const hero = this.state.heroes.find((entry) => entry.id === heroId);
-    if (hero === undefined) {
-      throw new Error(`Game: Unbekannter Held "${heroId}".`);
-    }
-    return hero;
-  }
-
   // Wandelt den Spielstand in speicherbare Daten um.
   toSaveData(): GameSaveData {
     const data: GameSaveData = {
@@ -201,6 +169,7 @@ export class Game {
       loot: this.state.loot.toSaveData(),
       random: this.state.random.toSaveData(),
       chestCount: this.state.chestCount,
+      raid: this.state.raid.toSaveData(),
     };
     const group = this.getGroup();
     if (group !== undefined) data.group = group;
@@ -216,6 +185,7 @@ export class Game {
       loot: LootSystem.fromSaveData(data.loot),
       random: Random.fromSaveData(data.random),
       chestCount: data.chestCount,
+      raid: RaidSeason.fromSaveData(WOLKENZITADELLE, data.raid),
     });
   }
 }

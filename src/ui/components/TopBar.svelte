@@ -25,7 +25,7 @@
       <button class="new-season" onclick={() => gameState.newSeason()}>{TEXTS.app.newSeason}</button>
     </div>
   {:else}
-    <button class="end-day" onclick={() => gameState.endDay()}>{TEXTS.topBar.endDay}</button>
+    <button class="end-day" disabled={gameState.raidLoot !== undefined} onclick={() => gameState.endDay()}>{TEXTS.topBar.endDay}</button>
   {/if}
 </header>
 
@@ -87,6 +87,12 @@
 
   .end-day {
     background: var(--green);
+  }
+
+  /* Gesperrt, solange Raid-Beute wartet. */
+  .end-day:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .new-season {
