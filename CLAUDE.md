@@ -8,3 +8,6 @@
 - Pull Requests der Agenten prüfen: hält er `AGENTS.md` und das Ticket ein? Nichts dazuerfunden? Tests unverändert?
 - Nach jeder Änderung kurz und laienverständlich erklären, was in welcher Datei passiert ist.
 - Bei jedem Feature fragen: Stärkt es den Raid oder lässt es eine Zahl sichtbar steigen?
+- **Agent starten:** Für besprochene Tickets kommentiert Claude selbst `/opencode` im Issue (mit Hinweis „Gestartet von Claude“), wartet im Hintergrund auf den Pull Request und prüft ihn. Der Produkt-Chef mergt nur noch.
+- **Mess-Werkzeuge:** `npm run messung:kampf` zeigt Siegchance, Dauer und Konter der Startgruppe gegen die Moosgrotte (vor und nach jeder Balancing-Änderung messen).
+- **Gerüst vorgeben:** Bei Grundbausteinen legt Claude Dateien und Schnittstellen fest (Zustand gebündelt, keine langen Übergabe-Listen), DeepSeek füllt sie aus.
