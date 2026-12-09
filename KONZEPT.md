@@ -359,3 +359,24 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Kosten bei OpenRouter für alle Agent-Läufe bis hier (Tickets #1, #3, #5): zusammen 0,03 $ (459 000 Token, 72 % aus dem Zwischenspeicher).
 - **2026-12-09 – Balancing-Befund:** Mit den jetzigen Zahlen gewinnt die Startgruppe jeden Kampf der Moosgrotte zu 100 %, auch Morla auf Level 1 ohne Unterbrecher
   (`npm run messung:kampf`). Morla und die Diener werden beim Balancing deutlich stärker.
+- **2026-12-09 – Nebenmodell:** In `opencode.json` ist auch `small_model` auf `openrouter/deepseek/deepseek-v4.1-flash-1017` festgelegt.
+  Sonst nimmt OpenCode für Nebenaufgaben (z.B. Titel) ein eigenes Standardmodell, das über OpenRouter Geld kostet oder fehlschlägt.
+- **2026-12-09 – Balancing Moosgrotte:** Ziele: Trash ist immer schaffbar, dauert aber ein paar Runden. Morla ist am ersten Tag (Level 1, ohne Ausrüstung)
+  ein spannender Kampf, den man meistens knapp gewinnt; ab Level 2 mit etwas Ausrüstung ist sie sicher. Ohne Unterbrecher ist Morla im ganzen
+  Level-Bereich der Grotte (1–5) nicht zu schaffen, der Boss-Balken sinkt aber sichtbar mit jedem Level; erst mit deutlich mehr Item-Level (Level 8) klappt es.
+  Neue Werte (`src/data/enemies.ts`): Pilzling 110 Leben / 14 Kraft, Sporenwirker 260 / 20 (Schlafzauber 2,5), Morla 1400 / 78 (Schlafsporen 2,5).
+  Messung (200 Kämpfe je Zeile): Morla Level 1: 68 % Sieg, Ø 23 Runden, Ø 1,6 Überlebende; Level 2–8: 100 %, 13 → 6 Runden.
+  Ohne Unterbrecher: Level 1–5: 0 %, Boss übrig 82 % → 71 % → 60 % → 43 % → 19 %; Level 8: 100 %. Pilzlinge 100 % (4,5 Runden auf Level 1), Sporenwirker 100 % (6,6 Runden).
+  **Offen für den Saison-Bot:** Ausrüstung wirkt sehr stark (3 grüne Items verdoppeln fast die Kraft), deshalb der Sprung von Level 1 auf 2.
+  Erst prüfen, wenn Kisten und Tag-Ablauf stehen.
+- **2026-12-09 – Slice-Plan (Entwurf):** Die nächsten Bausteine des Vertical Slice, in dieser Reihenfolge:
+  Startgruppe, Kalender, Kiste mit Pity, Beute verteilen, Dungeon-Lauf (DeepSeek, je ein Ticket mit festen Tests); danach Tag-Ablauf `Game.endDay()` (Claude, `schwer`).
+  Regeln dafür (Startwerte):
+  - **Dungeon-Lauf:** Begegnungen der Reihe nach, jeder Kampf beginnt mit vollem Leben (kein Haushalten über Kämpfe). Der Lauf endet mit dem ersten verlorenen Kampf.
+    EP gibt es je gewonnener Begegnung, beim Boss-Kill einen Zuschlag. Die Kiste gibt es für jeden Lauf, auch ohne Boss-Kill (keine Strafe, nur weniger Belohnung).
+    Moosgrotte: 50 EP je Begegnung, +50 für Morla (voller Lauf = 200 EP), Kisten-Grund-Item-Level 5.
+  - **Kiste:** Gewichte Grau 25, Weiß 35, Grün 25, Blau 12, Lila 3 (Orange nur im Raid). **Pity:** Nach 7 Kisten ohne Blau oder besser ist die 8. garantiert
+    mindestens Blau (gewürfelt nur unter Blau und besser, mit denselben Gewichten). Der Zähler wird gespeichert. Der Platz (Waffe, Rüstung, Schmuck) ist zufällig.
+  - **Beute verteilen:** Upgrade = Item-Level des neuen Items minus Item-Level im selben Platz (leer = 0). Das Item geht an den Helden mit dem größten Upgrade
+    (bei Gleichstand der erste in der Liste). Ist es für niemanden ein Upgrade (> 0), wird es verschenkt. Ein ersetztes Item wird ebenfalls verschenkt.
+  - **Kalender:** Tag 1 ist ein Montag, 6 Wochen à 7 Tage, Samstag und Sonntag sind Raid-Tage, nach Tag 42 ist die Saison vorbei.

@@ -55,7 +55,7 @@ function measure(label: string, classIds: ClassId[], level: number, enemies: Ene
 }
 
 const rows = [];
-for (const level of [1, 3, 5, 8]) {
+for (const level of [1, 2, 3, 4, 5, 8]) {
   rows.push(measure('3 Pilzlinge', START_GROUP, level, [PILZLING, PILZLING, PILZLING]));
   rows.push(measure('2 Sporenwirker', START_GROUP, level, [SPORENWIRKER, SPORENWIRKER]));
   rows.push(measure('Morla', START_GROUP, level, [PILZMUTTER_MORLA]));

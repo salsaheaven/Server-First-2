@@ -1,4 +1,5 @@
 // Gegner der Dungeons und Raids. Die Werte sind Startwerte fürs Balancing.
+// Gemessen mit `npm run messung:kampf` (Ziele und Ergebnis: KONZEPT.md, Entscheidungs-Protokoll 2026-12-09 „Balancing Moosgrotte“).
 
 import type { EnemyData } from '../core/types';
 
@@ -6,21 +7,21 @@ import type { EnemyData } from '../core/types';
 
 export const PILZLING: EnemyData = {
   id: 'pilzling', name: 'Pilzling', isBoss: false,
-  maxHealth: 60, power: 8, armor: 0, mechanics: [],
+  maxHealth: 110, power: 14, armor: 0, mechanics: [],
 };
 
 export const SPORENWIRKER: EnemyData = {
   id: 'sporenwirker', name: 'Sporenwirker', isBoss: false,
-  maxHealth: 140, power: 12, armor: 5,
+  maxHealth: 260, power: 20, armor: 5,
   mechanics: [
-    { id: 'schlafzauber', name: 'Schlafzauber', counter: 'interrupt', everyRounds: 3, power: 0.8 },
+    { id: 'schlafzauber', name: 'Schlafzauber', counter: 'interrupt', everyRounds: 3, power: 2.5 },
   ],
 };
 
 export const PILZMUTTER_MORLA: EnemyData = {
   id: 'morla', name: 'Pilzmutter Morla', isBoss: true,
-  maxHealth: 900, power: 25, armor: 20,
+  maxHealth: 1400, power: 78, armor: 20,
   mechanics: [
-    { id: 'schlafsporen', name: 'Schlafsporen', counter: 'interrupt', everyRounds: 3, power: 1.2 },
+    { id: 'schlafsporen', name: 'Schlafsporen', counter: 'interrupt', everyRounds: 3, power: 2.5 },
   ],
 };
