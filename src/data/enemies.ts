@@ -25,3 +25,26 @@ export const PILZMUTTER_MORLA: EnemyData = {
     { id: 'schlafsporen', name: 'Schlafsporen', counter: 'interrupt', everyRounds: 3, power: 2.5 },
   ],
 };
+
+// --- Raid: Die Wolkenzitadelle, Boss 1: Die Sturmzwillinge (prüfen Unterbrechen mit beiden Gruppen) ---
+// Beide zaubern gleichzeitig (Doppelzauber). Stirbt einer, wird der andere stärker (Sturmbund).
+
+const STURMBUND = { id: 'sturmbund', name: 'Sturmbund', powerBonus: 5.0 };  // der Überlebende macht 6-fachen Schaden
+
+export const BLITZ: EnemyData = {
+  id: 'blitz', name: 'Blitz', isBoss: true,
+  maxHealth: 3400, power: 65, armor: 25,
+  mechanics: [
+    { id: 'doppelzauber', name: 'Doppelzauber', counter: 'interrupt', everyRounds: 2, power: 2.2 },
+  ],
+  bond: STURMBUND,
+};
+
+export const DONNER: EnemyData = {
+  id: 'donner', name: 'Donner', isBoss: true,
+  maxHealth: 3400, power: 65, armor: 25,
+  mechanics: [
+    { id: 'doppelzauber', name: 'Doppelzauber', counter: 'interrupt', everyRounds: 2, power: 2.2 },
+  ],
+  bond: STURMBUND,
+};

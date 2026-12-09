@@ -3,7 +3,7 @@
 // Der Kampf endet, sobald eine Seite komplett tot ist, spätestens nach COMBAT_RULES.maxRounds (dann verloren).
 
 import type { Random } from '../../core/Random';
-import type { BattleResult, EnemyData } from '../../core/types';
+import type { BattleOptions, BattleResult, EnemyData } from '../../core/types';
 import { COMBAT_RULES } from '../../data/combatRules';
 import type { Hero } from '../Hero';
 import { Battle } from './Battle';
@@ -12,11 +12,16 @@ import { takeEnemyTurn } from './EnemyTurn';
 import { takeHeroTurn } from './HeroTurn';
 
 // Simuliert einen Kampf der Helden gegen die Gegner und liefert das Ergebnis.
-export function simulateBattle(heroes: readonly Hero[], enemies: readonly EnemyData[], random: Random): BattleResult {
+// options: welche Helden Gast-Spieler sind und welche Boss-Taktik gilt (beides freiwillig).
+export function simulateBattle(
+  heroes: readonly Hero[], enemies: readonly EnemyData[], random: Random, options: BattleOptions = {},
+): BattleResult {
+  const guestIds = options.guestIds ?? [];
   const battle = new Battle(
-    heroes.map((hero) => Combatant.fromHero(hero)),
+    heroes.map((hero) => Combatant.fromHero(hero, guestIds.includes(hero.id))),
     enemies.map((enemy, position) => Combatant.fromEnemy(enemy, position)),
     random,
+    options.tactic,
   );
 
   while (battle.round < COMBAT_RULES.maxRounds && !battle.isDecided()) {

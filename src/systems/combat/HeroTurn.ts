@@ -33,8 +33,9 @@ export function takeHeroTurn(battle: Battle, hero: Combatant): void {
 }
 
 // Sucht einen lebenden Gegner, der gerade eine Mechanik ankündigt, die zum Konter des Helden passt.
+// Gast-Spieler kontern nie.
 function findCounterableCaster(battle: Battle, hero: Combatant, counter: AbilityData): Combatant | undefined {
-  if (counter.counter === undefined || !hero.isReady(counter, battle.round)) {
+  if (hero.isGuest || counter.counter === undefined || !hero.isReady(counter, battle.round)) {
     return undefined;
   }
   return battle.livingEnemies().find((enemy) => enemy.casting?.counter === counter.counter);

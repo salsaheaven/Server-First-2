@@ -141,6 +141,14 @@ export interface MechanicData {
   duration?: number;     // nur cleanse, breakArmor, calm
 }
 
+// Ein Bund zwischen Gegnern (z.B. Sturmbund der Sturmzwillinge): Stirbt einer, macht jeder überlebende Gegner
+// mit demselben Bund (1 + powerBonus)-fachen Schaden. Kein Konter möglich, nur eine Boss-Taktik schwächt ihn.
+export interface BondData {
+  id: string;
+  name: string;
+  powerBonus: number;
+}
+
 // Ein Gegner (Trash oder Boss). Die Werte sind fest, ohne Level.
 export interface EnemyData {
   id: string;
@@ -150,6 +158,22 @@ export interface EnemyData {
   power: number;
   armor: number;
   mechanics: readonly MechanicData[];
+  bond?: BondData;
+}
+
+// Eine Boss-Taktik (KONZEPT.md, Abschnitt 7.1): ändert den Schaden beider Seiten und kann eine Mechanik oder einen Bund schwächen.
+export interface TacticData {
+  id: string;
+  name: string;
+  damageDealtFactor: number;   // Schaden der Helden × diese Zahl
+  damageTakenFactor: number;   // Schaden an Helden × diese Zahl
+  softens?: { mechanicId: string; factor: number };  // diese Mechanik bzw. dieser Bund wirkt nur factor-fach
+}
+
+// Zusätzliche Angaben für einen Kampf (alles freiwillig).
+export interface BattleOptions {
+  guestIds?: readonly string[];  // diese Helden sind Gast-Spieler: schwächer und ohne Konter
+  tactic?: TacticData;
 }
 
 // Ein Ereignis im Kampf. Aus der Liste aller Ereignisse entstehen später Szene und Kampfbericht.
@@ -160,6 +184,7 @@ export type BattleEventType =
   | 'mechanicStart'      // ein Gegner kündigt eine Mechanik an (abilityId = Mechanik-id, counter)
   | 'mechanicCountered'  // ein Held verhindert die Mechanik (actorId = Held, targetId = Gegner, counter)
   | 'mechanicHit'        // die Mechanik wirkt, weil sie nicht verhindert wurde (actorId = Gegner, counter)
+  | 'bond'              // ein Bund greift: actorId wird stärker, weil targetId gefallen ist (abilityId = Bund-id)
   | 'death';             // targetId ist gefallen
 
 export interface BattleEvent {
