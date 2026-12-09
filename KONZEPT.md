@@ -279,6 +279,7 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 - **„Cozy Pixel“:** warme, helle Farben (Creme, Holz, sattes Grün, Sonnengelb), runde weiche Karten, runde Pixel-Schrift für Überschriften, gut lesbare Textschrift.
 - Seltenheits-Farben leuchten auch auf hellem Grund.
 - **Grafik:** zuerst kostenlose CC0-Pixel-Art-Pakete (z.B. Kenney) in einheitlichem Stil, später ein gekauftes Paket mit Charakter-Animationen. Vorerst keine KI-Grafik.
+- **Kampf-Szene (Gerüst, Ticket #33):** Nach dem Kampf wird er als kleine Szene abgespielt: Helden links, Gegner rechts, Lebensbalken, Schadens- und Heilzahlen, Ansagen von Mechaniken und Kontern als Sprechblasen, Tempo 1x/2x/4x und „Überspringen“. Die Szene rechnet nichts selbst, sie spielt nur die Ereignisse des Simulators ab (`src/scene/playback.ts`). Vorerst Karten mit Emoji statt Pixel-Figuren; Dauer und Abstände in `src/data/scene.ts`.
 - **Sounds:** weiche CC0-Sounds, Fanfare beim Level-Up und Kill, Kisten-Öffnen mit Spannung.
 - **Handy zuerst** (Hochformat, ca. 390 px), danach PC.
 - Farben nur über CSS-Variablen.

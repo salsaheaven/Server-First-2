@@ -8,6 +8,8 @@
   --text-soft: #7a604d;
   --green: #5c9e4f;       /* sattes Grün */
   --sun: #f2b84b;         /* Sonnengelb */
+  --hit: #d9634c;         /* Schaden (weiches Rot) */
+  --heal: #4f9e5c;        /* Heilung (Grün) */
   --shadow: rgba(74, 52, 38, 0.15);
   --radius: 16px;
 
