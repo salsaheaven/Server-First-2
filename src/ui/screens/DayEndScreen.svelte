@@ -12,7 +12,7 @@
   import HeroCard from '../components/HeroCard.svelte';
   import { gameState } from '../gameState.svelte';
   import { playSound } from '../sound';
-  import { fillText, getRaidBossName, type HeroView } from '../views';
+  import { fillText, getDungeonName, getRaidBossName, type HeroView } from '../views';
 
   // Der Tagesbericht kann fehlen, wenn noch kein Tag beendet wurde.
   const report = $derived(gameState.lastReport);
@@ -58,6 +58,12 @@
   <h2>{TEXTS.dayEnd.title}</h2>
 
   {#if report}
+    {#if report.unlockedDungeonId}
+      <div class="card unlocked">
+        <p class="line unlocked-text">{fillText(TEXTS.dayEnd.dungeonUnlocked, { dungeon: getDungeonName(report.unlockedDungeonId) })}</p>
+      </div>
+    {/if}
+
     {#if report.raid}
       {@const raid = report.raid}
       <div class="card raid">
@@ -181,23 +187,15 @@
 </section>
 
 <style>
-  .day-end {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  .day-end { display: flex; flex-direction: column; gap: 12px; }
   h2 { margin: 0; color: var(--wood); }
   h3 { margin: 0 0 6px; color: var(--wood); }
   .line { margin: 0; }
   .good { color: var(--green); }
-  .chest {
-    border-color: var(--rarity);
-    animation: chest-open 0.5s ease-out;
-  }
-  .chest.rare {
-    box-shadow: 0 0 6px var(--rarity);
-    animation: chest-open 0.5s ease-out, chest-glow 1.2s ease-out;
-  }
+  .chest { border-color: var(--rarity); animation: chest-open 0.5s ease-out; }
+  .chest.rare { box-shadow: 0 0 6px var(--rarity); animation: chest-open 0.5s ease-out, chest-glow 1.2s ease-out; }
+  .unlocked { border-color: var(--sun); animation: chest-open 0.5s ease-out; }
+  .unlocked-text { font-weight: 700; color: var(--green); }
   @keyframes chest-open {
     0% { transform: scale(0.85); opacity: 0; }
     60% { transform: scale(1.05); opacity: 1; }
@@ -211,30 +209,15 @@
   @media (prefers-reduced-motion: reduce) {
     .chest { animation: none; }
     .chest.rare { animation: none; box-shadow: 0 0 6px var(--rarity); }
+    .unlocked { animation: none; }
   }
-  .list {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .hero-day {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-  .hero-line {
-    display: flex;
-    justify-content: space-between;
-    font-size: 14px;
-  }
+  .list { display: flex; flex-direction: column; gap: 14px; }
+  .hero-day { display: flex; flex-direction: column; gap: 6px; }
+  .hero-line { display: flex; justify-content: space-between; font-size: 14px; }
   .task { font-weight: 700; color: var(--wood); }
   .xp { color: var(--text-soft); }
   .level-up,
-  .new-best {
-    margin: 0;
-    font-weight: 700;
-    color: var(--sun);
-  }
+  .new-best { margin: 0; font-weight: 700; color: var(--sun); }
   button {
     font: inherit;
     font-weight: 700;
