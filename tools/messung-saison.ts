@@ -1,6 +1,7 @@
 // Mess-Werkzeug: spielt mit der Startgruppe viele Saisons ohne Oberfläche und zeigt je Dungeon-Tag:
 // welcher Dungeon, Boss-Kills, Level und Item-Level im Durchschnitt; dazu je Raid-Tag für jeden Raid-Boss,
-// wie oft er fällt und wie viel Leben ihm im Schnitt bleibt (ohne Taktik, Beute: immer die erste Karte).
+// wie oft er fällt und wie viel Leben ihm im Schnitt bleibt (ohne Taktik, Beute: immer die erste Karte);
+// am Ende das Rennen gegen die Rivalen (Server First und Platz am Saisonende).
 // Aufruf: npm run messung:saison (mit Bewerbern: npm run messung:saison -- --bewerber)
 //
 // Der Bot geht in die Moosgrotte und wechselt in den Flüsterwald, sobald die Helden im Schnitt
@@ -12,11 +13,13 @@
 import { Game } from '../src/core/Game';
 import type { DayReport } from '../src/core/types';
 import { WOLKENZITADELLE } from '../src/data/raids';
+import { PLAYER_GUILD_ID } from '../src/data/rivals';
 
 const SEASONS = 200;
 const DAYS = 42;          // die ganze Saison
 const SWITCH_LEVEL = 5;   // ab diesem Level im Schnitt geht der Bot in den Flüsterwald
 const HIRE = process.argv.includes('--bewerber');
+const finalPlaces: number[] = [];   // Platz der eigenen Gilde am Saisonende (1 = vorn)
 
 // Spielt eine Saison und liefert die Tagesberichte.
 function playSeason(seed: number): DayReport[] {
@@ -36,6 +39,7 @@ function playSeason(seed: number): DayReport[] {
     reports.push(game.endDay());
     while (game.getPendingRaidLoot() !== undefined) game.chooseRaidLoot(0);
   }
+  finalPlaces.push(game.getRanking('Bot').findIndex((entry) => entry.isPlayer) + 1);
   return reports;
 }
 
@@ -88,3 +92,18 @@ for (let index = 0; index < DAYS; index++) {
   raidRows.push(row);
 }
 console.table(raidRows);
+
+// Rivalen: Wer legt welchen Boss zuerst (Server First), wann im Schnitt der erste Rivale, Platz am Saisonende.
+const kills = seasons.flatMap((season) => season.flatMap((report) => report.guildKills.map((kill) => ({ ...kill, week: report.week }))));
+const rivalRows = WOLKENZITADELLE.bosses.map((boss) => {
+  const firsts = kills.filter((kill) => kill.bossId === boss.id && kill.serverFirst);
+  return {
+    Boss: boss.name,
+    'Server First eigene Gilde %': percent(firsts.filter((kill) => kill.guildId === PLAYER_GUILD_ID).length, SEASONS),
+    'Server First Rivale %': percent(firsts.filter((kill) => kill.guildId !== PLAYER_GUILD_ID).length, SEASONS),
+    'Woche erster Kill Ø': +average(firsts.map((kill) => kill.week)).toFixed(1),
+  };
+});
+console.table(rivalRows);
+const places = [1, 2, 3, 4, 5].map((place) => ({ Platz: place, '% der Saisons': percent(finalPlaces.filter((entry) => entry === place).length, SEASONS) }));
+console.table(places);
