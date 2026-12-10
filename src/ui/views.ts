@@ -2,6 +2,7 @@
 // Die Bildschirme bekommen nur diese Daten und können den Spielzustand so nie aus Versehen verändern.
 
 import type { ClassId, HeroRarityId, Role } from '../core/types';
+import { DUNGEONS } from '../data/dungeons';
 import { WOLKENZITADELLE } from '../data/raids';
 import { TEXTS } from '../data/texts';
 import type { Hero } from '../systems/Hero';
@@ -62,4 +63,35 @@ export function getRaidBossName(bossId: string): string {
 export function getTacticHint(tacticId: string): string {
   const hints: Readonly<Record<string, string>> = TEXTS.raid.tacticHints;
   return hints[tacticId] ?? '';
+}
+
+// Was der Gruppen-Bildschirm über einen Dungeon wissen muss.
+export interface DungeonView {
+  id: string;
+  name: string;
+  levels: string;                 // z.B. „Level 5–10“
+  unlocked: boolean;
+  lockedHint: string | undefined; // nur bei gesperrten Dungeons: welcher Boss ihn öffnet
+}
+
+// Baut die Ansichten aller Dungeons in ihrer Reihenfolge. unlockedIds: die offenen Dungeons (Game.getUnlockedDungeonIds).
+export function toDungeonViews(unlockedIds: readonly string[]): DungeonView[] {
+  return DUNGEONS.map((dungeon, index) => {
+    const unlocked = unlockedIds.includes(dungeon.id);
+    const previous = DUNGEONS[index - 1];
+    const bossEncounter = previous?.encounters[previous.encounters.length - 1];
+    const bossName = bossEncounter?.find((enemy) => enemy.isBoss)?.name ?? previous?.name ?? '';
+    return {
+      id: dungeon.id,
+      name: dungeon.name,
+      levels: fillText(TEXTS.group.dungeonLevels, { min: dungeon.minLevel, max: dungeon.maxLevel }),
+      unlocked,
+      lockedHint: unlocked ? undefined : fillText(TEXTS.group.dungeonLocked, { boss: bossName }),
+    };
+  });
+}
+
+// Der Name eines Dungeons (unbekannte ids zeigen einfach die id).
+export function getDungeonName(dungeonId: string): string {
+  return DUNGEONS.find((dungeon) => dungeon.id === dungeonId)?.name ?? dungeonId;
 }

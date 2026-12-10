@@ -1,13 +1,15 @@
-// Game: hält den ganzen Spielzustand einer Saison zusammen (Tag, Kader, Gruppe, Kisten-Pity, Zufall)
+// Game: hält den ganzen Spielzustand einer Saison zusammen (Tag, Kader, Gruppe, Kisten-Pity, Zufall, offene Dungeons)
 // und spielt mit endDay() einen Tag durch (KONZEPT.md, Abschnitte 2, 3.2 und 7): Mo–Fr Dungeon, Sa/So Raid.
 // Die Oberfläche ruft nur Methoden von Game auf und verändert den Zustand nie direkt.
 // Es gibt keine Spieluhr: Alles, was Zeit braucht, passiert in endDay().
 
 import type { ChestResult, DayChoices, DayReport, DungeonData, GroupAssignment, GroupProblem, HeroDayResult, RaidStatus } from './types';
 import { Random, type RandomSaveData } from './Random';
+import { DUNGEONS } from '../data/dungeons';
 import { WOLKENZITADELLE } from '../data/raids';
 import { getWeek, getWeekday, isRaidDay, isSeasonOver } from '../systems/Calendar';
 import { playDungeonDay, playRaidDay, type DayContext } from '../systems/DayPlay';
+import { getUnlockedDungeons, isDungeonUnlocked } from '../systems/DungeonUnlock';
 import { checkGroup } from '../systems/GroupRules';
 import { Hero, type HeroSaveData } from '../systems/Hero';
 import { assignItem } from '../systems/ItemAssignment';
@@ -25,6 +27,7 @@ export interface GameSaveData {
   random: RandomSaveData;
   chestCount: number;   // so viele Kisten wurden schon geöffnet (für eindeutige Item-ids)
   raid: RaidSeasonSaveData;
+  clearedDungeonIds: string[];   // Dungeons, deren Boss schon einmal gelegt wurde
 }
 
 // Der Zustand, aus dem ein Game besteht (gebündelt, damit der Konstruktor kurz bleibt).
@@ -36,6 +39,7 @@ interface GameState {
   random: Random;
   chestCount: number;
   raid: RaidSeason;
+  clearedDungeonIds: string[];
 }
 
 
@@ -56,6 +60,7 @@ export class Game {
       random: new Random(seed),
       chestCount: 0,
       raid: RaidSeason.start(WOLKENZITADELLE),
+      clearedDungeonIds: [],
     });
   }
 
@@ -79,9 +84,17 @@ export class Game {
     return isSeasonOver(this.state.day);
   }
 
-  // Prüft eine Gruppe, ohne sie aufzustellen (für die Oberfläche).
+  // Die ids der offenen Dungeons in ihrer Reihenfolge (KONZEPT.md, Abschnitt 6):
+  // Der erste ist immer offen, jeder weitere, sobald der Boss des vorigen einmal gelegt ist.
+  getUnlockedDungeonIds(): string[] {
+    return getUnlockedDungeons(DUNGEONS, this.state.clearedDungeonIds).map((dungeon) => dungeon.id);
+  }
+
+  // Prüft eine Gruppe, ohne sie aufzustellen (für die Oberfläche). Ein noch gesperrter Dungeon ist nicht erlaubt.
   checkGroup(assignment: GroupAssignment): GroupProblem | undefined {
-    return checkGroup(this.state.heroes, assignment);
+    const problem = checkGroup(this.state.heroes, assignment);
+    if (problem !== undefined) return problem;
+    return isDungeonUnlocked(DUNGEONS, this.state.clearedDungeonIds, assignment.dungeonId) ? undefined : 'lockedDungeon';
   }
 
   // Stellt eine Gruppe auf (bleibt für die nächsten Tage stehen) oder löst sie mit undefined auf.
@@ -123,6 +136,7 @@ export class Game {
       throw new Error('Game: Erst die Raid-Beute vergeben.');
     }
     const day = this.state.day;
+    const unlockedBefore = this.getUnlockedDungeonIds();
     const levelsBefore = new Map(this.state.heroes.map((hero) => [hero.id, hero.getLevel()]));
     const context: DayContext = { heroes: this.state.heroes, random: this.state.random, openChest: (dungeon) => this.openChest(dungeon) };
     const outcome = isRaidDay(day)
@@ -138,6 +152,13 @@ export class Game {
       itemLevelAfter: hero.getItemLevel(),
     }));
 
+    // Ein gelegter Dungeon-Boss kann den nächsten Dungeon öffnen.
+    const run = outcome.dungeonRun;
+    if (run !== undefined && run.bossDefeated && !this.state.clearedDungeonIds.includes(run.dungeonId)) {
+      this.state.clearedDungeonIds.push(run.dungeonId);
+    }
+    const unlockedDungeonId = this.getUnlockedDungeonIds().find((id) => !unlockedBefore.includes(id));
+
     this.state.day += 1;
     // Am Montag stehen die gelegten Raid-Bosse wieder auf.
     if (!this.isSeasonOver() && getWeekday(this.state.day) === 'monday') {
@@ -145,7 +166,7 @@ export class Game {
     }
     return {
       day, weekday: getWeekday(day), week: getWeek(day),
-      dungeonRun: outcome.dungeonRun, chest: outcome.chest, raid: outcome.raid,
+      dungeonRun: outcome.dungeonRun, chest: outcome.chest, raid: outcome.raid, unlockedDungeonId,
       heroes, seasonOver: this.isSeasonOver(),
     };
   }
@@ -170,6 +191,7 @@ export class Game {
       random: this.state.random.toSaveData(),
       chestCount: this.state.chestCount,
       raid: this.state.raid.toSaveData(),
+      clearedDungeonIds: [...this.state.clearedDungeonIds],
     };
     const group = this.getGroup();
     if (group !== undefined) data.group = group;
@@ -186,6 +208,7 @@ export class Game {
       random: Random.fromSaveData(data.random),
       chestCount: data.chestCount,
       raid: RaidSeason.fromSaveData(WOLKENZITADELLE, data.raid),
+      clearedDungeonIds: [...data.clearedDungeonIds],
     });
   }
 }

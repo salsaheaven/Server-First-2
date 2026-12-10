@@ -23,8 +23,8 @@ function playSeason(seed: number): DayReport[] {
   const reports: DayReport[] = [];
   for (let day = 1; day <= DAYS; day++) {
     const level = average(game.getHeroes().map((hero) => hero.getLevel()));
-    const morlaDown = reports.some((report) => report.dungeonRun?.dungeonId === 'moosgrotte' && report.dungeonRun.bossDefeated);
-    if (morlaDown && level >= SWITCH_LEVEL && game.getGroup()?.dungeonId !== 'fluesterwald') {
+    const forestOpen = game.getUnlockedDungeonIds().includes('fluesterwald');
+    if (forestOpen && level >= SWITCH_LEVEL && game.getGroup()?.dungeonId !== 'fluesterwald') {
       game.setGroup({ heroIds, dungeonId: 'fluesterwald' });
     }
     reports.push(game.endDay());
