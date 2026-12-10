@@ -10,7 +10,7 @@ import type { SceneSpeed } from '../scene/BattleScene';
 import type { RaidLootOffer } from '../systems/RaidLoot';
 import { getWeek, getWeekday, isRaidDay } from '../systems/Calendar';
 import { getDayBattle, type DayBattle } from './battleView';
-import { getRaidBossName, toHeroView, type HeroView } from './views';
+import { getRaidBossName, toDungeonViews, toHeroView, type DungeonView, type HeroView } from './views';
 
 // Welcher Bildschirm gerade zu sehen ist.
 // 'group' = Planen vor „Tag beenden“ (an Raid-Tagen zeigt App dort den Raid-Bildschirm),
@@ -50,6 +50,7 @@ class GameState {
   raidDay = $state(false);
   seasonOver = $state(false);
   group = $state.raw<GroupAssignment | undefined>(undefined);
+  dungeons = $state.raw<DungeonView[]>([]);                      // alle Dungeons, offen oder noch gesperrt
   lastReport = $state.raw<DayReport | undefined>(undefined);
   raidStatus = $state.raw<RaidStatus | undefined>(undefined);   // nächster Raid-Boss (undefined: diese Woche liegen alle)
   tacticId = $state<string | undefined>(undefined);              // gewählte Taktik für den nächsten Raid-Tag
@@ -153,6 +154,7 @@ class GameState {
     this.week = getWeek(shownDay);
     this.raidDay = isRaidDay(shownDay);
     this.group = this.game.getGroup();
+    this.dungeons = toDungeonViews(this.game.getUnlockedDungeonIds());
     this.raidStatus = this.game.getRaidStatus();
     const loot = this.game.getPendingRaidLoot();
     this.raidLoot = loot === undefined ? undefined : { ...loot, bossName: getRaidBossName(loot.bossId) };

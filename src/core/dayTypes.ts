@@ -5,8 +5,9 @@ import type { DungeonRunResult, Item, RaidDayResult, Weekday } from './types';
 
 // Warum eine Gruppe nicht erlaubt ist (für die Oberfläche).
 // size = nicht genau 5 Helden, unknownHero = Held nicht im Kader, duplicate = Held doppelt,
-// roles = nicht 1 Tank, 1 Heiler, 3 Schaden, unknownDungeon = Dungeon gibt es nicht.
-export type GroupProblem = 'size' | 'unknownHero' | 'duplicate' | 'roles' | 'unknownDungeon';
+// roles = nicht 1 Tank, 1 Heiler, 3 Schaden, unknownDungeon = Dungeon gibt es nicht,
+// lockedDungeon = Dungeon ist noch nicht offen (der Boss des vorigen wurde noch nie gelegt).
+export type GroupProblem = 'size' | 'unknownHero' | 'duplicate' | 'roles' | 'unknownDungeon' | 'lockedDungeon';
 
 // Die Gruppe für die Dungeon-Tage: welche Helden in welchen Dungeon gehen.
 export interface GroupAssignment {
@@ -43,6 +44,7 @@ export interface DayReport {
   dungeonRun: DungeonRunResult | undefined;  // undefined: kein Dungeon (keine Gruppe oder Wochenende)
   chest: ChestResult | undefined;
   raid: RaidDayResult | undefined;           // undefined: kein Raid-Tag
+  unlockedDungeonId: string | undefined;     // Dungeon, der heute neu aufgegangen ist (undefined: keiner)
   heroes: HeroDayResult[];          // jeder Held des Kaders, in Kader-Reihenfolge
   seasonOver: boolean;              // true, wenn nach diesem Tag die Saison vorbei ist
 }
