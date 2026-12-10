@@ -104,7 +104,11 @@
 
     {#if report.chest}
       {@const chest = report.chest}
-      <div class="card chest" style:--rarity="var(--rarity-{chest.item.rarity})">
+      <div
+        class="card chest"
+        class:rare={chest.item.rarity === 'purple' || chest.item.rarity === 'orange'}
+        style:--rarity="var(--rarity-{chest.item.rarity})"
+      >
         <h3>{TEXTS.dayEnd.chest}</h3>
         <p class="line">
           {fillText(TEXTS.dayEnd.chestItem, {
@@ -127,7 +131,11 @@
     {/if}
 
     {#each gameState.lootPicks as pick (pick.item.id)}
-      <div class="card chest" style:--rarity="var(--rarity-{pick.item.rarity})">
+      <div
+        class="card chest"
+        class:rare={pick.item.rarity === 'purple' || pick.item.rarity === 'orange'}
+        style:--rarity="var(--rarity-{pick.item.rarity})"
+      >
         <p class="line">
           {fillText(TEXTS.dayEnd.raidLootPick, {
             slot: TEXTS.slots[pick.item.slot],
@@ -178,63 +186,55 @@
     flex-direction: column;
     gap: 12px;
   }
-
-  h2 {
-    margin: 0;
-    color: var(--wood);
-  }
-
-  h3 {
-    margin: 0 0 6px;
-    color: var(--wood);
-  }
-
-  .line {
-    margin: 0;
-  }
-
-  .good {
-    color: var(--green);
-  }
-
+  h2 { margin: 0; color: var(--wood); }
+  h3 { margin: 0 0 6px; color: var(--wood); }
+  .line { margin: 0; }
+  .good { color: var(--green); }
   .chest {
     border-color: var(--rarity);
+    animation: chest-open 0.5s ease-out;
   }
-
+  .chest.rare {
+    box-shadow: 0 0 6px var(--rarity);
+    animation: chest-open 0.5s ease-out, chest-glow 1.2s ease-out;
+  }
+  @keyframes chest-open {
+    0% { transform: scale(0.85); opacity: 0; }
+    60% { transform: scale(1.05); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes chest-glow {
+    0% { box-shadow: 0 0 6px var(--rarity); }
+    50% { box-shadow: 0 0 16px var(--rarity); }
+    100% { box-shadow: 0 0 6px var(--rarity); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chest { animation: none; }
+    .chest.rare { animation: none; box-shadow: 0 0 6px var(--rarity); }
+  }
   .list {
     display: flex;
     flex-direction: column;
     gap: 14px;
   }
-
   .hero-day {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
-
   .hero-line {
     display: flex;
     justify-content: space-between;
     font-size: 14px;
   }
-
-  .task {
-    font-weight: 700;
-    color: var(--wood);
-  }
-
-  .xp {
-    color: var(--text-soft);
-  }
-
+  .task { font-weight: 700; color: var(--wood); }
+  .xp { color: var(--text-soft); }
   .level-up,
   .new-best {
     margin: 0;
     font-weight: 700;
     color: var(--sun);
   }
-
   button {
     font: inherit;
     font-weight: 700;
