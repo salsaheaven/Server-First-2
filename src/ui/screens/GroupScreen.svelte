@@ -1,34 +1,46 @@
 <!-- GroupScreen: der Bildschirm zum Aufstellen der Gruppe.
-     Man tippt 5 Helden an (1 Tank, 1 Heiler, 3 Schaden) und stellt sie für die Moosgrotte auf.
+     Man wählt einen offenen Dungeon und tippt 5 Helden an (1 Tank, 1 Heiler, 3 Schaden).
      Die Auswahl ist eigener Zustand des Bildschirms; der Spielzustand wird nur über gameState geändert. -->
 <script lang="ts">
-  import { DUNGEONS } from '../../data/dungeons';
   import { GROUP_ROLES } from '../../data/heroes';
   import { TEXTS } from '../../data/texts';
   import ChatPanel from '../components/ChatPanel.svelte';
   import HeroCard from '../components/HeroCard.svelte';
   import { gameState } from '../gameState.svelte';
-  import { fillText } from '../views';
+  import { fillText, type DungeonView } from '../views';
 
-  // Der einzige Dungeon, für den eine Gruppe aufgestellt werden kann.
-  // Der Guard hält TypeScript zufrieden: ohne Dungeon gäbe es diesen Bildschirm nicht.
-  function firstDungeon() {
-    const first = DUNGEONS[0];
-    if (first === undefined) {
-      throw new Error('Kein Dungeon vorhanden.');
+  // Der zuletzt freigeschaltete Dungeon (der neueste). Der Guard hält TypeScript zufrieden:
+  // ohne offenen Dungeon gäbe es diesen Bildschirm nicht.
+  function lastUnlockedDungeonId(): string {
+    const unlocked = gameState.dungeons.filter((dungeon) => dungeon.unlocked);
+    const last = unlocked[unlocked.length - 1];
+    if (last === undefined) {
+      throw new Error('Kein offener Dungeon vorhanden.');
     }
-    return first;
+    return last.id;
   }
-  const dungeon = firstDungeon();
 
   // Die Gruppengröße kommt aus den Daten (1 Tank, 1 Heiler, 3 Schaden).
   const groupSize = GROUP_ROLES.tank + GROUP_ROLES.healer + GROUP_ROLES.damage;
+
+  // Gewählter Dungeon: der der aufgestellten Gruppe, sonst der neueste offene.
+  let dungeonId = $state<string>(gameState.group?.dungeonId ?? lastUnlockedDungeonId());
+
+  // Die Ansicht des gewählten Dungeons (für Name und Überschrift).
+  function findDungeon(id: string): DungeonView {
+    const found = gameState.dungeons.find((dungeon) => dungeon.id === id);
+    if (found === undefined) {
+      throw new Error('Dungeon nicht gefunden.');
+    }
+    return found;
+  }
+  const dungeon = $derived(findDungeon(dungeonId));
 
   // Auswahl des Bildschirms: beim Öffnen die Helden der aufgestellten Gruppe, sonst leer.
   let selectedIds = $state<string[]>(gameState.group?.heroIds ?? []);
 
   // Die Auswahl als Gruppe, wie sie an checkGroup und setGroup geht.
-  const assignment = $derived({ heroIds: selectedIds, dungeonId: dungeon.id });
+  const assignment = $derived({ heroIds: selectedIds, dungeonId });
 
   // Erst ab voller Gruppengröße prüfen; darunter steht der allgemeine Hinweis.
   const problem = $derived(selectedIds.length >= groupSize ? gameState.checkGroup(assignment) : undefined);
@@ -42,9 +54,11 @@
     return b.every((id) => set.has(id));
   }
 
-  // Ist die Auswahl schon genau die aufgestellte Gruppe?
+  // Ist die Auswahl schon genau die aufgestellte Gruppe im selben Dungeon?
   const alreadySet = $derived(
-    gameState.group !== undefined && sameHeroes(gameState.group.heroIds, selectedIds),
+    gameState.group !== undefined &&
+      sameHeroes(gameState.group.heroIds, selectedIds) &&
+      gameState.group.dungeonId === dungeonId,
   );
 
   // „Gruppe aufstellen“ ist nur aktiv, wenn die Auswahl gültig und noch nicht aufgestellt ist.
@@ -64,7 +78,7 @@
     if (!canConfirm) {
       return;
     }
-    gameState.setGroup({ heroIds: [...selectedIds], dungeonId: dungeon.id });
+    gameState.setGroup({ heroIds: [...selectedIds], dungeonId });
   }
 
   // Löst die Gruppe auf und leert die Auswahl.
@@ -76,6 +90,21 @@
 
 <section class="group-screen">
   <ChatPanel />
+
+  <div class="dungeons">
+    {#each gameState.dungeons as option (option.id)}
+      <button
+        class="dungeon"
+        class:selected={option.id === dungeonId}
+        disabled={!option.unlocked}
+        onclick={() => (dungeonId = option.id)}
+      >
+        <span class="dungeon-name">{option.name}</span>
+        <span class="dungeon-info">{option.unlocked ? option.levels : option.lockedHint}</span>
+      </button>
+    {/each}
+  </div>
+
   <h2>{fillText(TEXTS.group.title, { dungeon: dungeon.name })}</h2>
   <p class="selected">{fillText(TEXTS.group.selected, { count: selectedIds.length })}</p>
 
@@ -107,6 +136,42 @@
   h2 {
     margin: 0 0 4px;
     color: var(--wood);
+  }
+
+  .dungeons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .dungeon {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    background: var(--card);
+    color: var(--text);
+    border: 3px solid var(--wood);
+    text-align: left;
+  }
+
+  .dungeon.selected {
+    border-color: var(--green);
+  }
+
+  .dungeon:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .dungeon-name {
+    font-weight: 700;
+  }
+
+  .dungeon-info {
+    font-size: 13px;
+    color: var(--text-soft);
   }
 
   .selected {
