@@ -80,12 +80,12 @@ describe('Wipe am ersten Samstag', () => {
 });
 
 describe('Boss-Kill und Beute', () => {
-  it('eine starke Gruppe legt die Zwillinge und bekommt 3 Karten zur Wahl', () => {
+  it('eine starke Gruppe legt beide Bosse und bekommt zuerst 3 Karten für die Zwillinge', () => {
     const game = gameBeforeSaturday(15, 15);
     const report = game.endDay();
     expect(report.raid?.attempts[0]?.won).toBe(true);
-    expect(report.raid?.killedBossIds).toEqual(['sturmzwillinge']);
-    expect(report.raid?.xpPerHero).toBe(RAID_XP.perAttempt + RAID_XP.killBonus);
+    expect(report.raid?.killedBossIds).toEqual(['sturmzwillinge', 'nebelmotte']);
+    expect(report.raid?.xpPerHero).toBe(RAID_XP.perAttempt + 2 * RAID_XP.killBonus);
 
     const loot = game.getPendingRaidLoot();
     expect(loot?.bossId).toBe('sturmzwillinge');
@@ -100,18 +100,26 @@ describe('Boss-Kill und Beute', () => {
     const game = gameBeforeSaturday(15, 15);
     game.endDay();
     expect(() => game.endDay()).toThrow();
-    const offer = game.getPendingRaidLoot()?.offers[1];
-    const pick = game.chooseRaidLoot(1);
+    // Eine Karte wählen, die für jemanden ein Upgrade ist (bei Item-Level 15 sind es nicht alle).
+    const offers = game.getPendingRaidLoot()?.offers ?? [];
+    const index = offers.findIndex((entry) => entry.bestRecipientId !== undefined);
+    expect(index).toBeGreaterThanOrEqual(0);
+    const offer = offers[index];
+    const pick = game.chooseRaidLoot(index);
     expect(pick.item).toEqual(offer?.item);
     expect(pick.recipientId).toBe(offer?.bestRecipientId);
     const recipient = game.getHeroes().find((hero) => hero.id === pick.recipientId);
     expect(recipient?.getEquipped(pick.item.slot)).toEqual(pick.item);
+    // Danach wartet die Beute des zweiten Bosses, erst dann ist alles vergeben.
+    expect(game.getPendingRaidLoot()?.bossId).toBe('nebelmotte');
+    game.chooseRaidLoot(0);
     expect(game.getPendingRaidLoot()).toBeUndefined();
   });
 
   it('Sonntag nach dem Kill: Alle Bosse liegen, alle trainieren; am Montag steht der Boss wieder', () => {
     const game = gameBeforeSaturday(15, 15);
     game.endDay();
+    game.chooseRaidLoot(0);
     game.chooseRaidLoot(0);
     expect(game.getRaidStatus()).toBeUndefined();
     const sunday = game.endDay();

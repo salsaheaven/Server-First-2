@@ -126,7 +126,7 @@ Also 1 Tank, 1 Heiler, 3 Schaden mit den Kontern Unterbrechen und Fluch lösen.
 
 ---
 
-## 6. Dungeons (Dungeon 1 geprüft, 2–4 Entwurf)
+## 6. Dungeons (Dungeon 1–2 geprüft, 3–4 Entwurf)
 
 4 Dungeons pro Bronze-Saison. Jeder hat eine Konter-Mechanik als Schwerpunkt und geht auf, sobald der Boss des vorigen einmal gelegt ist.
 Aufbau: 2–3 Trash-Begegnungen + 1 Boss. Eine Gruppe pro Dungeon und Tag.
@@ -142,6 +142,11 @@ Aufbau: 2–3 Trash-Begegnungen + 1 Boss. Eine Gruppe pro Dungeon und Tag.
 1. **Pilzlinge:** viele kleine Gegner, ungefährlich
 2. **Sporenwirker:** wirken einen Schlafzauber, der unterbrochen werden muss
 3. Boss **Pilzmutter Morla:** wirkt regelmäßig **Schlafsporen** (großer Zauber auf die Gruppe). Nicht unterbrochen, trifft er die ganze Gruppe mit viel Schaden.
+
+**Der Flüsterwald im Detail (geprüft, gebaut):**
+1. **Wurzelwichtel:** drei kleine Gegner, ungefährlich
+2. **Dornenhexen:** verfluchen mit dem **Dornenfluch** (Schaden über Zeit), Priesterin und Magierin lösen ihn
+3. Boss **Der alte Weidenmann:** verflucht mit **Dornenranken** und schlägt hart zu. Die Startgruppe kontert die Flüche, der Boss prüft vor allem Level und Ausrüstung.
 
 Die Reihenfolge ist Absicht: Die ersten beiden Mechaniken kann die Startgruppe kontern, die letzten beiden erst mit freigeschalteten Klassen. In der ersten Saison sind Dungeon 3 und 4 deshalb spürbar schwerer.
 
@@ -169,7 +174,7 @@ Bosse sind **Prüfungen, keine Bösewichte**: Nach dem Sieg gibt es einen Handsc
   - Solange es nur Boss 1 gibt, ist der Sonntag nach einem Kill am Samstag ein Trainingstag.
   - Gemessen (`npm run messung:saison`, ohne Taktik): Woche 1 Wipe bei 79 %, Woche 2 Wipe bei 40 %, Woche 3 Kill zu 95 %, Woche 4 nur 79 %. **Offen:** der Knick in Woche 4 und dass ab Woche 3 fast die Hälfte der Dungeon-Kisten verschenkt wird.
 
-### 7.2 Raid in Version 1: „Die Wolkenzitadelle“ (Boss 1 geprüft, 2–6 Entwurf)
+### 7.2 Raid in Version 1: „Die Wolkenzitadelle“ (Boss 1–2 geprüft, 3–6 Entwurf)
 | # | Boss | Prüft | Boss-eigene Taktik |
 |---|---|---|---|
 | 1 | **Die Sturmzwillinge** | Unterbrechen (zwei Zauberer gleichzeitig) | „Einer nach dem anderen“ |
@@ -183,6 +188,9 @@ Bosse sind **Prüfungen, keine Bösewichte**: Nach dem Sieg gibt es einen Handsc
 Eine Gruppe allein kann nicht beide unterbrechen, deshalb braucht es beide Raid-Gruppen.
 - Mechaniken (anfangs „???“): **Doppelzauber** (beide zaubern gleichzeitig), **Sturmbund** (stirbt einer, wird der andere stärker)
 - Taktiken: Vorsichtig, Alles rein, nach einem Wipe **„Einer nach dem anderen“** (Schaden auf einen Zwilling bündeln, der Sturmbund trifft schwächer)
+
+**Mutter Nebelmotte im Detail (geprüft, gebaut):** Sie kommt mit zwei **Nebelfaltern**. Alle drei verfluchen mit dem **Nebelschleier**,
+öfter als zwei Fluch-Löser schaffen; dazu wirft sie **Mottenstaub** auf alle (unterbrechen). Taktik nach einem Wipe: **„Laternen anzünden“** (Nebelschleier halb so stark).
 
 Die ersten beiden Bosse kann die Startgruppe kontern. Realistisches Ziel in Saison 1: Boss 1–2, vielleicht Boss 3.
 Aurelion ist das Saison-Finale: Er prüft, ob eine Gilde würdig ist, und verneigt sich nach dem Sieg.
@@ -429,3 +437,14 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Browser-Durchlauf einer ganzen Saison bei 390 px ohne Fehler: Zwillinge in Woche 1–2 Wipe, ab Woche 3 Kill; Ende mit Level 17, Item-Level 8–13.
   **Offen für den nächsten Schritt (nach dem Handy-Test):** Knick der Kill-Chance in Woche 4 (95 % → 79 %), ab Woche 3 wird fast die Hälfte der Dungeon-Kisten
   verschenkt, „Neue Saison starten“ steht am Saisonende doppelt (Kopfleiste und Abschluss), Chat nur nach Tag (noch nicht nach Kill oder Wipe).
+- **2026-12-10 – Flüsterwald und Mutter Nebelmotte (Bronze-Saison, Etappe 1):** Der Produkt-Chef fand die erste Version „noch sehr wenig“. Plan: die volle Bronze-Saison
+  in drei Etappen: (1) mehr Inhalt, (2) Bewerber, (3) Rivalen. Etappe 1: Dungeon 2 und Raid-Boss 2 (Zahlen in `src/data/enemies.ts`).
+  - **Fluch-Kapazität:** Konter haben Abklingzeit 3, zwei Fluch-Löser schaffen also nur etwa einen Konter alle 1,5 Runden. Ein Boss allein wird damit immer gekontert;
+    erst die Nebelfalter (drei Verflucher) lassen Flüche durch, sodass Konter und Taktik zählen.
+  - Messung `npm run messung:kampf` (Item-Level = 2 × Level): Weidenmann Level 5 Wipe bei 31 %, Level 6: 60 % Sieg, ab Level 7: 100 %.
+    Nebelmotte Level 10: Wipe bei 39 %; Level 12: 23 % (Laternen 13 %); Level 13: 49 % Sieg, mit Laternen 95 %; Level 14: 88 %, mit Laternen 100 %.
+  - Messung `npm run messung:saison` (Bot wechselt ab Level 5 in den Flüsterwald, ohne Taktik): Weidenmann übrig 83 % (Tag 5) → 38 % (Tag 12) → erster Kill Woche 3,
+    ab Woche 4 sicher. Item-Level an Tag 19: 9,5 (vorher 6,7). Zwillinge: Woche 2 Sonntag 30 % Kill, Woche 3: 89 %. Nebelmotte: Woche 3 etwa 20 % Kill,
+    Woche 4: etwa 80 %, ab Woche 5: 90 % und mehr.
+  - Ein Raid-Tag kann jetzt zwei Kills bringen; die Beute wird nacheinander vergeben (Tests in `RaidDay.test.ts` und `Game.test.ts` darauf angepasst).
+  - **Offen:** Ab Woche 4 wird wieder mehr als die Hälfte der Kisten verschenkt (Dungeon 3 fehlt noch). Freischalten der Dungeons kommt mit Ticket #79 und dem Einbau danach.

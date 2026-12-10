@@ -7,8 +7,8 @@
 
 import { Random } from '../src/core/Random';
 import type { BattleOptions, ClassId, EnemyData, Item } from '../src/core/types';
-import { BLITZ, DONNER, PILZLING, PILZMUTTER_MORLA, SPORENWIRKER } from '../src/data/enemies';
-import { ALL_IN, CAREFUL, ONE_BY_ONE } from '../src/data/tactics';
+import { BLITZ, DONNER, DORNENHEXE, NEBELFALTER, NEBELMOTTE, PILZLING, PILZMUTTER_MORLA, SPORENWIRKER, WEIDENMANN, WURZELWICHTEL } from '../src/data/enemies';
+import { ALL_IN, CAREFUL, LANTERNS, ONE_BY_ONE } from '../src/data/tactics';
 import { Hero } from '../src/systems/Hero';
 import { simulateBattle } from '../src/systems/combat/CombatSimulator';
 
@@ -68,6 +68,16 @@ for (const level of [1, 2, 3, 4, 5, 8]) {
 }
 console.table(rows);
 
+// Dungeon 2: Der Flüsterwald (offen, sobald Morla einmal lag; Level 5–10).
+const forestRows = [];
+for (const level of [5, 6, 7, 8, 10]) {
+  const start = (): Hero[] => makeGroup(START_GROUP, level);
+  forestRows.push(measure('3 Wurzelwichtel', start, level, [WURZELWICHTEL, WURZELWICHTEL, WURZELWICHTEL]));
+  forestRows.push(measure('2 Dornenhexen', start, level, [DORNENHEXE, DORNENHEXE]));
+  forestRows.push(measure('Weidenmann', start, level, [WEIDENMANN]));
+}
+console.table(forestRows);
+
 // Raid: Startgruppe + 5 Gast-Spieler gegen die Sturmzwillinge, mit dem Item-Level aus `npm run messung:saison`
 // (Ende Woche 1, 2, 3, 4). Gäste haben dasselbe Level und Item-Level, aber nur 70 % Stärke und keinen Konter.
 const raidRows = [];
@@ -80,3 +90,14 @@ for (const [level, itemLevel] of [[6, 2], [8, 5], [10, 7], [12, 9]] as const) {
   raidRows.push(measure(`  … Einer nach dem anderen`, raid, level, [BLITZ, DONNER], { guestIds, tactic: ONE_BY_ONE }));
 }
 console.table(raidRows);
+
+// Raid-Boss 2: Mutter Nebelmotte mit zwei Nebelfaltern (nach den Zwillingen; Woche 3–6).
+const MOTH = [NEBELFALTER, NEBELMOTTE, NEBELFALTER];
+const mothRows = [];
+for (const [level, itemLevel] of [[10, 7], [12, 9], [13, 11], [14, 13]] as const) {
+  const raid = (): Hero[] => [...makeGroup(START_GROUP, level, itemLevel), ...makeGroup(RAID_GUESTS, level, itemLevel, 'gast')];
+  mothRows.push(measure(`Nebelmotte (iLvl ${itemLevel})`, raid, level, MOTH, { guestIds }));
+  mothRows.push(measure(`  … Vorsichtig`, raid, level, MOTH, { guestIds, tactic: CAREFUL }));
+  mothRows.push(measure(`  … Laternen anzünden`, raid, level, MOTH, { guestIds, tactic: LANTERNS }));
+}
+console.table(mothRows);
