@@ -6,6 +6,7 @@
   import ApplicantPanel from '../components/ApplicantPanel.svelte';
   import ChatPanel from '../components/ChatPanel.svelte';
   import HeroCard from '../components/HeroCard.svelte';
+  import RankingPanel from '../components/RankingPanel.svelte';
   import { gameState } from '../gameState.svelte';
   import { fillText, getTacticHint } from '../views';
 </script>
@@ -13,6 +14,7 @@
 <section class="raid-screen">
   <ChatPanel />
   <ApplicantPanel />
+  <RankingPanel />
   {#if gameState.raidStatus}
     {@const status = gameState.raidStatus}
 
