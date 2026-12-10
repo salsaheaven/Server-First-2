@@ -10,6 +10,8 @@ import type { SceneSpeed } from '../scene/BattleScene';
 import type { RaidLootOffer } from '../systems/RaidLoot';
 import { getWeek, getWeekday, isRaidDay } from '../systems/Calendar';
 import { getDayBattle, type DayBattle } from './battleView';
+import { toHeroSheetView, type HeroSheetView } from './heroSheetView';
+import { createHeroFromApplicant } from '../systems/Applicants';
 import { TEXTS } from '../data/texts';
 import { toKillLines, toRankingViews, type KillLineView, type RankingView } from './rivalViews';
 import { getRaidBossName, toApplicantView, toDungeonViews, toHeroView, type DungeonView, type HeroView } from './views';
@@ -64,6 +66,8 @@ class GameState {
   lootPicks = $state.raw<ChestResult[]>([]);                    // heute vergebene Raid-Beute (für den Tagesabschluss)
   dayBattle = $state.raw<DayBattle | undefined>(undefined);     // Kampf des Tages für die Szene (undefined: kein Kampf)
   battleSpeed = $state<SceneSpeed>(1);                           // zuletzt gewähltes Tempo der Szene
+  heroSheets = $state.raw<Readonly<Record<string, HeroSheetView>>>({}); // Steckbriefe aller Helden und Bewerber, nach id
+  sheetHeroId = $state<string | undefined>(undefined);           // offener Steckbrief (undefined: keiner)
 
   // Lädt den gespeicherten Spielstand oder startet eine neue Saison.
   constructor(saves: SaveManager) {
@@ -140,6 +144,10 @@ class GameState {
     this.screen = screen;
   }
 
+  // Öffnet bzw. schließt den Steckbrief eines Helden oder Bewerbers.
+  openHeroSheet(heroId: string): void { this.sheetHeroId = heroId; }
+  closeHeroSheet(): void { this.sheetHeroId = undefined; }
+
   // Startet eine neue Saison (der alte Spielstand wird überschrieben).
   newSeason(): void {
     this.game = Game.newSeason(Date.now());
@@ -171,6 +179,8 @@ class GameState {
     this.group = this.game.getGroup();
     this.dungeons = toDungeonViews(this.game.getUnlockedDungeonIds());
     this.applicants = this.game.getApplicants().map((applicant) => toApplicantView(applicant));
+    const sheetHeroes = [...this.game.getHeroes(), ...this.game.getApplicants().map((applicant) => createHeroFromApplicant(applicant))];
+    this.heroSheets = Object.fromEntries(sheetHeroes.map((hero) => [hero.id, toHeroSheetView(hero)]));
     this.rosterFull = this.game.isRosterFull();
     this.ranking = toRankingViews(this.game.getRanking(TEXTS.rivals.playerGuild));
     this.raidStatus = this.game.getRaidStatus();

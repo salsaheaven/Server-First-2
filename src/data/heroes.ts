@@ -41,3 +41,6 @@ export const GROUP_ROLES = {
   healer: 1,
   damage: 3,
 } as const;
+
+// Auf diesen Levels gibt es eine Level-Up-Wahl „1 aus 3“ (KONZEPT.md, Abschnitt 3.1).
+export const LEVEL_UP_CHOICE_LEVELS: readonly number[] = [5, 10, 15, 20];
