@@ -16,8 +16,10 @@
     <div class="messages">
       {#each messages as message, index (index)}
         <p class="message" class:omagerda={message.speakerId === 'omagerda'}>
-          <span class="icon" aria-hidden="true">{TEXTS.classIcons[message.classId]}</span>
-          <strong class="name">{message.speakerName}</strong>
+          <span class="head">
+            <span class="icon" aria-hidden="true">{TEXTS.classIcons[message.classId]}</span>
+            <strong class="name">{message.speakerName}</strong>
+          </span>
           <span class="text">{message.text}</span>
         </p>
       {/each}
@@ -39,9 +41,6 @@
   }
 
   .message {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
     margin: 0;
     padding: 4px 8px;
     border-radius: 10px;
@@ -51,12 +50,19 @@
     background: var(--bg);
   }
 
+  .head {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+
   .name {
     color: var(--wood);
   }
 
   .text {
-    flex: 1;
-    min-width: 0;
+    display: block;
+    color: var(--text);
   }
 </style>
