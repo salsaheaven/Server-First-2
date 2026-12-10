@@ -2,8 +2,8 @@
 // Alle Zahlen sind Startwerte fürs Balancing.
 
 import type { ClassId, RaidData, Role } from '../core/types';
-import { BLITZ, DONNER } from './enemies';
-import { ONE_BY_ONE } from './tactics';
+import { BLITZ, DONNER, NEBELFALTER, NEBELMOTTE } from './enemies';
+import { LANTERNS, ONE_BY_ONE } from './tactics';
 
 // Größe und Aufbau eines Raids: 10 Spieler = 2 Gruppen, also 2 Tanks, 2 Heiler, 6 Schaden.
 export const RAID_ROLES: Readonly<Record<Role, number>> = {
@@ -53,5 +53,6 @@ export const WOLKENZITADELLE: RaidData = {
   name: 'Die Wolkenzitadelle',
   bosses: [
     { id: 'sturmzwillinge', name: 'Die Sturmzwillinge', enemies: [BLITZ, DONNER], bossTactic: ONE_BY_ONE, lootItemLevel: 8 },
+    { id: 'nebelmotte', name: 'Mutter Nebelmotte', enemies: [NEBELFALTER, NEBELMOTTE, NEBELFALTER], bossTactic: LANTERNS, lootItemLevel: 11 },
   ],
 };

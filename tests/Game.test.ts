@@ -128,7 +128,7 @@ describe('Saison', () => {
     game.setGroup(GROUP);
     let last = game.endDay();
     while (!game.isSeasonOver()) {
-      if (game.getPendingRaidLoot() !== undefined) game.chooseRaidLoot(0);
+      while (game.getPendingRaidLoot() !== undefined) game.chooseRaidLoot(0);
       last = game.endDay();
     }
     expect(last.day).toBe(42);

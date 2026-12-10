@@ -29,5 +29,10 @@ export const ENEMY_ICONS: Readonly<Record<string, string>> = {
   morla: '🍄',
   blitz: '⚡',
   donner: '🌩️',
+  wurzelwichtel: '🪵',
+  dornenhexe: '🌿',
+  weidenmann: '🌳',
+  nebelfalter: '🦋',
+  nebelmotte: '🦋',
 };
 export const DEFAULT_ENEMY_ICON = '👾';

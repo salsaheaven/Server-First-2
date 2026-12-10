@@ -1,65 +1,84 @@
-// Mess-Werkzeug: spielt mit der Startgruppe viele Saisons ohne Oberfläche (immer Moosgrotte)
-// und zeigt je Dungeon-Tag der ersten Wochen: Boss-Kills, Level und Item-Level im Durchschnitt,
-// dazu je Raid-Tag: wie oft die Sturmzwillinge fallen und wie viel Leben ihnen im Schnitt bleibt (ohne Taktik, Beute: erste Karte).
+// Mess-Werkzeug: spielt mit der Startgruppe viele Saisons ohne Oberfläche und zeigt je Dungeon-Tag:
+// welcher Dungeon, Boss-Kills, Level und Item-Level im Durchschnitt; dazu je Raid-Tag für jeden Raid-Boss,
+// wie oft er fällt und wie viel Leben ihm im Schnitt bleibt (ohne Taktik, Beute: immer die erste Karte).
 // Aufruf: npm run messung:saison
 //
-// Damit lässt sich prüfen, ob die Zahlen sichtbar steigen und wann die Moosgrotte zu leicht wird.
+// Der Bot geht in die Moosgrotte und wechselt in den Flüsterwald, sobald die Helden im Schnitt
+// Level SWITCH_LEVEL haben (wie ein Spieler, der den neuen Dungeon ausprobiert).
+// Damit lässt sich prüfen, ob die Zahlen sichtbar steigen und wann ein Dungeon oder Boss zu leicht wird.
 
 import { Game } from '../src/core/Game';
 import type { DayReport } from '../src/core/types';
+import { WOLKENZITADELLE } from '../src/data/raids';
 
 const SEASONS = 200;
-const DAYS = 28;  // die ersten 4 Wochen
+const DAYS = 42;          // die ganze Saison
+const SWITCH_LEVEL = 5;   // ab diesem Level im Schnitt geht der Bot in den Flüsterwald
 
-// Spielt eine Saison bis Tag DAYS und liefert die Tagesberichte.
+// Spielt eine Saison und liefert die Tagesberichte.
 function playSeason(seed: number): DayReport[] {
   const game = Game.newSeason(seed);
-  game.setGroup({ heroIds: game.getHeroes().map((hero) => hero.id), dungeonId: 'moosgrotte' });
+  const heroIds = game.getHeroes().map((hero) => hero.id);
+  game.setGroup({ heroIds, dungeonId: 'moosgrotte' });
   const reports: DayReport[] = [];
   for (let day = 1; day <= DAYS; day++) {
+    const level = average(game.getHeroes().map((hero) => hero.getLevel()));
+    const morlaDown = reports.some((report) => report.dungeonRun?.dungeonId === 'moosgrotte' && report.dungeonRun.bossDefeated);
+    if (morlaDown && level >= SWITCH_LEVEL && game.getGroup()?.dungeonId !== 'fluesterwald') {
+      game.setGroup({ heroIds, dungeonId: 'fluesterwald' });
+    }
     reports.push(game.endDay());
-    if (game.getPendingRaidLoot() !== undefined) game.chooseRaidLoot(0);
+    while (game.getPendingRaidLoot() !== undefined) game.chooseRaidLoot(0);
   }
   return reports;
 }
 
 // Durchschnitt einer Liste von Zahlen.
 function average(values: number[]): number {
-  return values.reduce((total, value) => total + value, 0) / values.length;
+  return values.length === 0 ? 0 : values.reduce((total, value) => total + value, 0) / values.length;
+}
+
+// Anteil in Prozent, gerundet.
+function percent(part: number, total: number): number {
+  return total === 0 ? 0 : Math.round((part / total) * 100);
 }
 
 const seasons = Array.from({ length: SEASONS }, (_, index) => playSeason(index + 1));
+
+// Dungeon-Tage.
 const rows = [];
 for (let index = 0; index < DAYS; index++) {
   const reports = seasons.map((season) => season[index]).filter((report) => report !== undefined);
   const first = reports[0];
-  if (first === undefined || first.dungeonRun === undefined) continue;  // Wochenende überspringen
-  const kills = reports.filter((report) => report.dungeonRun?.bossDefeated).length;
+  if (first === undefined || first.raid !== undefined) continue;  // Wochenende überspringen
+  const runs = reports.flatMap((report) => (report.dungeonRun === undefined ? [] : [report.dungeonRun]));
+  const forest = runs.filter((run) => run.dungeonId === 'fluesterwald');
   rows.push({
     Tag: first.day,
-    Wochentag: first.weekday,
-    'Morla-Kill %': Math.round((kills / reports.length) * 100),
+    'Flüsterwald %': percent(forest.length, runs.length),
+    'Boss-Kill %': percent(runs.filter((run) => run.bossDefeated).length, runs.length),
+    'Weidenmann übrig % Ø': forest.length === 0 ? '-' : Math.round(average(forest.map((run) => run.bossHealthPercent))),
     'Level Ø': +average(reports.flatMap((report) => report.heroes.map((hero) => hero.levelAfter))).toFixed(1),
     'Item-Level Ø': +average(reports.flatMap((report) => report.heroes.map((hero) => hero.itemLevelAfter))).toFixed(1),
-    'Kiste verschenkt %': Math.round((reports.filter((report) => report.chest?.recipientId === undefined).length / reports.length) * 100),
+    'Kiste verschenkt %': percent(reports.filter((report) => report.chest !== undefined && report.chest.recipientId === undefined).length, runs.length),
   });
 }
 console.table(rows);
 
-// Raid-Tage: Kill-Chance und übriges Boss-Leben (nur Tage, an denen der Raid wirklich gekämpft hat).
+// Raid-Tage: je Boss Versuche, Kill-Chance und übriges Leben.
 const raidRows = [];
 for (let index = 0; index < DAYS; index++) {
   const reports = seasons.map((season) => season[index]).filter((report) => report !== undefined);
   const first = reports[0];
   if (first === undefined || first.raid === undefined) continue;
-  const attempts = reports.flatMap((report) => report.raid?.attempts.slice(0, 1) ?? []);
-  raidRows.push({
-    Tag: first.day,
-    Wochentag: first.weekday,
-    'gekämpft %': Math.round((attempts.length / reports.length) * 100),
-    'Zwillinge-Kill %': attempts.length === 0 ? 0 : Math.round((attempts.filter((attempt) => attempt.won).length / attempts.length) * 100),
-    'Boss übrig % Ø': attempts.length === 0 ? 0 : Math.round(average(attempts.map((attempt) => attempt.bossHealthPercent))),
-    'Item-Level Ø': +average(reports.flatMap((report) => report.heroes.map((hero) => hero.itemLevelAfter))).toFixed(1),
-  });
+  const row: Record<string, string | number> = { Tag: first.day, Wochentag: first.weekday };
+  for (const boss of WOLKENZITADELLE.bosses) {
+    const attempts = reports.flatMap((report) => report.raid?.attempts.filter((attempt) => attempt.bossId === boss.id) ?? []);
+    row[`${boss.name}: versucht %`] = percent(attempts.length, reports.length);
+    row['Kill %' + ' '.repeat(WOLKENZITADELLE.bosses.indexOf(boss))] = percent(attempts.filter((attempt) => attempt.won).length, attempts.length);
+    row['übrig % Ø' + ' '.repeat(WOLKENZITADELLE.bosses.indexOf(boss))] = attempts.length === 0 ? '-' : Math.round(average(attempts.map((attempt) => attempt.bossHealthPercent)));
+  }
+  row['Item-Level Ø'] = +average(reports.flatMap((report) => report.heroes.map((hero) => hero.itemLevelAfter))).toFixed(1);
+  raidRows.push(row);
 }
 console.table(raidRows);

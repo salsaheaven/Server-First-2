@@ -22,3 +22,10 @@ export const ONE_BY_ONE: TacticData = {
 
 // Die allgemeinen Taktiken, die es bei jedem Boss gibt.
 export const GENERAL_TACTICS: readonly TacticData[] = [CAREFUL, ALL_IN];
+
+// Boss-eigene Taktik von Mutter Nebelmotte (erst nach einem Wipe sichtbar): Laternen vertreiben den Nebel,
+// dadurch wirkt der Nebelschleier nur halb so stark.
+export const LANTERNS: TacticData = {
+  id: 'lanterns', name: 'Laternen anzünden', damageDealtFactor: 1, damageTakenFactor: 1,
+  softens: { mechanicId: 'nebelschleier', factor: 0.5 },
+};

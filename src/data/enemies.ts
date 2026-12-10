@@ -48,3 +48,47 @@ export const DONNER: EnemyData = {
   ],
   bond: STURMBUND,
 };
+
+// --- Dungeon 2: Der Flüsterwald (Schwerpunkt Fluch lösen) ---
+
+export const WURZELWICHTEL: EnemyData = {
+  id: 'wurzelwichtel', name: 'Wurzelwichtel', isBoss: false,
+  maxHealth: 260, power: 28, armor: 8, mechanics: [],
+};
+
+export const DORNENHEXE: EnemyData = {
+  id: 'dornenhexe', name: 'Dornenhexe', isBoss: false,
+  maxHealth: 520, power: 34, armor: 10,
+  mechanics: [
+    { id: 'dornenfluch', name: 'Dornenfluch', counter: 'cleanse', everyRounds: 3, power: 0.9, duration: 3 },
+  ],
+};
+
+export const WEIDENMANN: EnemyData = {
+  id: 'weidenmann', name: 'Der alte Weidenmann', isBoss: true,
+  maxHealth: 5400, power: 200, armor: 35,
+  mechanics: [
+    { id: 'dornenranken', name: 'Dornenranken', counter: 'cleanse', everyRounds: 3, power: 1.3, duration: 3 },
+  ],
+};
+
+// --- Raid: Die Wolkenzitadelle, Boss 2: Mutter Nebelmotte (prüft Fluch lösen) ---
+// Sie und ihre zwei Nebelfalter verfluchen mit dem Nebelschleier öfter, als zwei Fluch-Löser schaffen.
+// Dazu wirft sie Mottenstaub auf alle, der unterbrochen werden muss.
+
+export const NEBELFALTER: EnemyData = {
+  id: 'nebelfalter', name: 'Nebelfalter', isBoss: false,
+  maxHealth: 1500, power: 40, armor: 10,
+  mechanics: [
+    { id: 'nebelschleier', name: 'Nebelschleier', counter: 'cleanse', everyRounds: 3, power: 1.5, duration: 4 },
+  ],
+};
+
+export const NEBELMOTTE: EnemyData = {
+  id: 'nebelmotte', name: 'Mutter Nebelmotte', isBoss: true,
+  maxHealth: 7000, power: 150, armor: 30,
+  mechanics: [
+    { id: 'nebelschleier', name: 'Nebelschleier', counter: 'cleanse', everyRounds: 2, power: 2.0, duration: 4 },
+    { id: 'mottenstaub', name: 'Mottenstaub', counter: 'interrupt', everyRounds: 5, power: 1.8 },
+  ],
+};

@@ -92,6 +92,7 @@ export const TEXTS = {
       careful: 'Weniger Schaden nehmen, aber auch weniger austeilen.',
       allIn: 'Mehr austeilen, aber auch mehr einstecken.',
       oneByOne: 'Schaden auf einen Zwilling bündeln: Der Sturmbund trifft schwächer.',
+      lanterns: 'Laternen vertreiben den Nebel: Der Nebelschleier trifft schwächer.',
     },
     bossTacticHint: 'Nach dem ersten Wipe gibt es eine Taktik nur für diesen Boss.',
     lineup: 'Aufstellung',
