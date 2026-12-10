@@ -330,7 +330,7 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 ## 14. Fahrplan
 
 1. **Projektgerüst:** Vite, TypeScript, Svelte, Vitest, ESLint, CI, GitHub Pages, OpenCode-Konfiguration
-2. **Vertical Slice (eine Woche):** 4 Klassen, 1 Dungeon, 1 Raid-Boss, Kisten, EP-Balken, Kampf-Szene, Cozy-Aussehen. Ohne Meta, Rivalen, Stimmung.
+2. **Vertical Slice (eine Woche):** 4 Klassen, 1 Dungeon, 1 Raid-Boss, Kisten, EP-Balken, Kampf-Szene, Cozy-Aussehen. Ohne Meta, Rivalen, Stimmung. **(fertig, 2026-12-10)**
 3. **Volle Bronze-Saison:** 4 Dungeons, 6 Raid-Bosse, Rivalen, Stimmung, Saisonende
 4. **Meta:** Gildenlevel, Veteranen, Freischaltungen, Chronik
 5. **Version 1:** Silber-Liga, 6 Klassen, Feinschliff, Veröffentlichung
@@ -423,3 +423,9 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   - **Gilden-Chat (#49):** vorerst nur nach Tag (Tag 1–8, Inhalte in `src/data/chat.ts`), OmaGerda erklärt Gruppe, Kiste, Item-Level, Konter, Raid, Taktik und Wochen-Sperre. Noch kein Chat nach Ereignissen (Kill, Wipe).
   - **Klänge (#50):** vorerst **keine Sound-Dateien**: Der Browser erzeugt weiche Töne selbst (Web-Audio, Zahlen in `src/data/sounds.ts`). CC0-Sounds können sie später ersetzen. Ton aus/an wird im Browser gemerkt.
 - **2026-12-10 – Claude mergt selbst:** Auf Wunsch des Produkt-Chefs mergt Claude geprüfte Pull Requests selbst (nach `npm run check`, Testmerge und Browser-Test). Ziel: die erste spielbare Version ohne Warten auf einzelne Merges fertigstellen. Regel in `CLAUDE.md` und `AGENTS.md`.
+- **2026-12-10 – Erste spielbare Version (Vertical Slice) fertig:** Eine ganze Saison (42 Tage) ist spielbar: Gruppe aufstellen, Moosgrotte, Kisten mit Animation,
+  EP und Level, Raid am Wochenende mit Taktik, Bestwert, Mechaniken und Beute „1 aus 3“, Kampf-Szene, „Woran es lag“, Gilden-Chat mit OmaGerda (Tag 1–8),
+  Klänge mit Ton aus/an, Saison-Abschluss und Pixel-Schrift für Überschriften (Pixelify Sans, OFL, vom Produkt-Chef erlaubt).
+  Browser-Durchlauf einer ganzen Saison bei 390 px ohne Fehler: Zwillinge in Woche 1–2 Wipe, ab Woche 3 Kill; Ende mit Level 17, Item-Level 8–13.
+  **Offen für den nächsten Schritt (nach dem Handy-Test):** Knick der Kill-Chance in Woche 4 (95 % → 79 %), ab Woche 3 wird fast die Hälfte der Dungeon-Kisten
+  verschenkt, „Neue Saison starten“ steht am Saisonende doppelt (Kopfleiste und Abschluss), Chat nur nach Tag (noch nicht nach Kill oder Wipe).
