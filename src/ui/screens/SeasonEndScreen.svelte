@@ -4,6 +4,7 @@
 <script lang="ts">
   import { TEXTS } from '../../data/texts';
   import HeroCard from '../components/HeroCard.svelte';
+  import RankingPanel from '../components/RankingPanel.svelte';
   import { gameState } from '../gameState.svelte';
   import { fillText } from '../views';
 
@@ -37,6 +38,8 @@
       <HeroCard {hero} />
     {/each}
   </div>
+
+  <RankingPanel />
 
   <button onclick={() => gameState.newSeason()}>{TEXTS.app.newSeason}</button>
 </section>
