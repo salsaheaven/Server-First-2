@@ -30,8 +30,8 @@ describe('toKillLines', () => {
       RANKING,
     );
     expect(lines).toEqual([
-      { text: 'Deine Gilde hat Die Sturmzwillinge gelegt!', isPlayer: true, serverFirst: true },
-      { text: 'Eisenfaust hat Die Sturmzwillinge gelegt!', isPlayer: false, serverFirst: false },
+      { text: 'Deine Gilde: Die Sturmzwillinge gelegt!', isPlayer: true, serverFirst: true },
+      { text: 'Eisenfaust: Die Sturmzwillinge gelegt!', isPlayer: false, serverFirst: false },
     ]);
   });
 });

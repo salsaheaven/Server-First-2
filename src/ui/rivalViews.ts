@@ -16,7 +16,7 @@ export interface RankingView {
 
 // Eine Zeile im Kill-Ticker.
 export interface KillLineView {
-  text: string;         // z.B. „Eisenfaust hat Die Sturmzwillinge gelegt!“
+  text: string;         // z.B. „Eisenfaust: Die Sturmzwillinge gelegt!“
   isPlayer: boolean;
   serverFirst: boolean;
 }
