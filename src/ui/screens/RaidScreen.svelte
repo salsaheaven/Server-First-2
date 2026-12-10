@@ -3,6 +3,7 @@
      Der Bildschirm liest nur aus gameState und ruft nur dessen Methoden auf. -->
 <script lang="ts">
   import { TEXTS } from '../../data/texts';
+  import ApplicantPanel from '../components/ApplicantPanel.svelte';
   import ChatPanel from '../components/ChatPanel.svelte';
   import HeroCard from '../components/HeroCard.svelte';
   import { gameState } from '../gameState.svelte';
@@ -11,6 +12,7 @@
 
 <section class="raid-screen">
   <ChatPanel />
+  <ApplicantPanel />
   {#if gameState.raidStatus}
     {@const status = gameState.raidStatus}
 
