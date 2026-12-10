@@ -1,10 +1,12 @@
 // Mess-Werkzeug: spielt mit der Startgruppe viele Saisons ohne Oberfläche und zeigt je Dungeon-Tag:
 // welcher Dungeon, Boss-Kills, Level und Item-Level im Durchschnitt; dazu je Raid-Tag für jeden Raid-Boss,
 // wie oft er fällt und wie viel Leben ihm im Schnitt bleibt (ohne Taktik, Beute: immer die erste Karte).
-// Aufruf: npm run messung:saison
+// Aufruf: npm run messung:saison (mit Bewerbern: npm run messung:saison -- --bewerber)
 //
 // Der Bot geht in die Moosgrotte und wechselt in den Flüsterwald, sobald die Helden im Schnitt
 // Level SWITCH_LEVEL haben (wie ein Spieler, der den neuen Dungeon ausprobiert).
+// Mit --bewerber nimmt der Bot jeden Montag alle Bewerber auf, bis der Kader voll ist
+// (die Dungeon-Gruppe bleibt die Startgruppe; die Neuen helfen im Raid).
 // Damit lässt sich prüfen, ob die Zahlen sichtbar steigen und wann ein Dungeon oder Boss zu leicht wird.
 
 import { Game } from '../src/core/Game';
@@ -14,6 +16,7 @@ import { WOLKENZITADELLE } from '../src/data/raids';
 const SEASONS = 200;
 const DAYS = 42;          // die ganze Saison
 const SWITCH_LEVEL = 5;   // ab diesem Level im Schnitt geht der Bot in den Flüsterwald
+const HIRE = process.argv.includes('--bewerber');
 
 // Spielt eine Saison und liefert die Tagesberichte.
 function playSeason(seed: number): DayReport[] {
@@ -22,7 +25,10 @@ function playSeason(seed: number): DayReport[] {
   game.setGroup({ heroIds, dungeonId: 'moosgrotte' });
   const reports: DayReport[] = [];
   for (let day = 1; day <= DAYS; day++) {
-    const level = average(game.getHeroes().map((hero) => hero.getLevel()));
+    for (const applicant of HIRE ? [...game.getApplicants()] : []) {
+      if (!game.isRosterFull()) game.hireApplicant(applicant.id);
+    }
+    const level = average(game.getHeroes().filter((hero) => heroIds.includes(hero.id)).map((hero) => hero.getLevel()));
     const forestOpen = game.getUnlockedDungeonIds().includes('fluesterwald');
     if (forestOpen && level >= SWITCH_LEVEL && game.getGroup()?.dungeonId !== 'fluesterwald') {
       game.setGroup({ heroIds, dungeonId: 'fluesterwald' });

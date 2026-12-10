@@ -453,3 +453,7 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
 - **2026-12-10: Bewerber (Etappe 2 der Bronze-Saison).** Abschnitt 3.3 festgelegt. Ein „Gildenlevel“ gibt es noch nicht, deshalb hängt die Seltenheit an der Woche.
   Bewerber bringen grüne Ausrüstung mit (Item-Level des schwächsten Helden minus 2), damit sie im Raid sofort besser sind als Gäste
   (die haben nur 70 % Stärke und keine Konter). Das stärkt den Raid (eigene Konter statt Gäste) und fängt verschenkte Kisten auf.
+- **2026-12-10: Bewerber im Spiel.** `Game` hält die Bewerber der Woche (`ApplicantPool`), würfelt am Montag neue (die alten gehen) und nimmt mit
+  `hireApplicant` auf; `SAVE_VERSION = 4`. Messung `npm run messung:saison -- --bewerber` (Bot nimmt alle auf, bis 12 im Kader):
+  Zwillinge Woche 2 Samstag 68 % Kill (ohne Bewerber 6 %), ab Woche 3 sicher. Nebelmotte Woche 3: 29 % (ohne 20 %), Woche 4: 84 %.
+  Verschenkte Kisten Woche 5: 4 % (ohne 55 %), Woche 6: 12 % (ohne 75 %). Der Knick in Woche 4 ist damit vorerst aufgefangen; Dungeon 3 ist nicht mehr dringend.
