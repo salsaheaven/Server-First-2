@@ -70,6 +70,16 @@ Die Helden haben ein Leben neben dem Spiel. Das sorgt dafür, dass man die Grupp
     Nicht erfüllt passiert nichts (keine Strafe), aber der Wunsch kostet oft die beste Gruppe: Vor- und Nachteil.
 - Am Raid-Wochenende sind Absagen seltener, damit der Raid nicht kippt. Es sagt nie mehr als ein Held am Tag ab.
 
+### 3.7 Helden-Steckbrief
+Jede Heldenkarte lässt sich antippen (außer beim Auswählen der Gruppe, dort gibt es ein kleines ⓘ). Es öffnet sich ein Steckbrief:
+- **Kopf:** Klassen-Symbol, Name, Klasse und Rolle, Seltenheit, Level mit EP-Balken, Item-Level, Stimmung (Gesicht).
+- **Werte:** Leben, Kraft, Rüstung, Krit-Chance (fertig berechnet, so wie im Kampf).
+- **Ausrüstung:** die 3 Plätze mit Seltenheit und Item-Level (leer: „—“).
+- **Fähigkeiten:** die 3 Fähigkeiten der Klasse mit einem Satz Erklärung, der Konter hervorgehoben („Unterbrechen: stoppt große Zauber“).
+- **Level-Up-Boni:** die schon gewählten Boni und welche Stufen noch kommen (Level 5, 10, 15, 20, siehe 3.1).
+- **Über mich:** ein kleiner Lore-Text als Spieler (Persönlichkeit aus 3.5), z.B. „OmaGerda spielt seit 2004, bringt immer Kekse mit und heilt lieber zu früh als zu spät.“
+  Texte je Held in `src/data/`; Bewerber bekommen einen Text passend zu ihrer Persönlichkeit.
+
 ---
 
 ## 4. Klassen und Konter
@@ -362,7 +372,8 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 1. **Projektgerüst:** Vite, TypeScript, Svelte, Vitest, ESLint, CI, GitHub Pages, OpenCode-Konfiguration
 2. **Vertical Slice (eine Woche):** 4 Klassen, 1 Dungeon, 1 Raid-Boss, Kisten, EP-Balken, Kampf-Szene, Cozy-Aussehen. Ohne Meta, Rivalen, Stimmung. **(fertig, 2026-12-10)**
 3. **Volle Bronze-Saison:** 4 Dungeons, 6 Raid-Bosse, Rivalen, Stimmung, Saisonende
-   - **Runde „Entscheidungen“ (Reihenfolge):** A Stimmung + Beute selbst verteilen → B Real Life (Absagen, Wünsche) → C Raid-Aufstellung → D Zwei Gruppen → E Level-Up-Wahl
+   - **Runde „Entscheidungen“ (Reihenfolge):** A Stimmung + Beute selbst verteilen, parallel der Helden-Steckbrief (3.7) → B Real Life (Absagen, Wünsche)
+     → C Raid-Aufstellung → D Zwei Gruppen → E Level-Up-Wahl (wird im Steckbrief angezeigt)
 4. **Meta:** Gildenlevel, Veteranen, Freischaltungen, Chronik
 5. **Version 1:** Silber-Liga, 6 Klassen, Feinschliff, Veröffentlichung
 
@@ -490,5 +501,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Chat reagiert auf Ereignisse, doppelter „Neue Saison“-Knopf, Dungeon 3, Stimmung (3.4).
 - **2026-12-10: Mehr Entscheidungen an jedem Tag (Wunsch des Produkt-Chefs nach dem Handy-Test).** Bisher: einmal Gruppe wählen, dann nur „Tag beenden“.
   Neu geplant: Beute selbst verteilen (5.2), Raid-Aufstellung und zwei Gruppen (3.2), Real Life mit Absagen und Wünschen (3.6, Idee des Produkt-Chefs),
-  Level-Up-Wahl (3.1). Die Stimmung bekommt eine Folge schon in der Saison (±5 % Kraft), damit Bank, Beute und Wünsche zählen.
+  Level-Up-Wahl (3.1), Helden-Steckbrief zum Antippen (3.7, ebenfalls Wunsch des Produkt-Chefs). Die Stimmung bekommt eine Folge schon in der Saison (±5 % Kraft), damit Bank, Beute und Wünsche zählen.
   Absagen sind keine „Verletzungen“ (bewusst nicht im Spiel): Sie dauern nur einen Tag und sind lieb erzählt.
