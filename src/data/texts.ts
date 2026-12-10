@@ -71,7 +71,7 @@ export const TEXTS = {
     rankingTitle: 'Rangliste des Servers',
     progress: '{count} von {max} Bossen',
     tickerTitle: 'Auf dem Server',
-    kill: '{guild} hat {boss} gelegt!',
+    kill: '{guild}: {boss} gelegt!',
     serverFirst: 'Server First!',
   },
   dayEnd: {
