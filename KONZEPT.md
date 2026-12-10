@@ -464,3 +464,8 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Verschenkte Kisten Woche 5: 4 % (ohne 55 %), Woche 6: 12 % (ohne 75 %). Der Knick in Woche 4 ist damit vorerst aufgefangen; Dungeon 3 ist nicht mehr dringend.
 - **2026-12-10: Rivalen (Etappe 3 der Bronze-Saison).** Abschnitt 8.1 festgelegt: ausgewürfelter Fortschritt je Raid-Tag, Server First, immer aktuelle Rangliste.
   Bronze-Tempo: erster Boss ab Woche 2, zweiter ab Woche 3. Stärkt den Raid: Der Raid bekommt ein Rennen gegen andere Gilden.
+- **2026-12-10: Rivalen im Spiel.** `Game` hält die Liga (`RivalLeague`), trägt an Raid-Tagen erst die eigenen Kills ein, dann würfeln die Rivalen;
+  `DayReport.guildKills`, `getRanking(name)`, `getGuildKills()`; `SAVE_VERSION = 5`. Die Zustands-Typen von Game stehen jetzt in `gameTypes.ts`.
+  Messung `npm run messung:saison` (200 Saisons, Bot ohne Taktik): ohne Bewerber Platz 1 in 51 %, Server First Zwillinge 31 %, Nebelmotte 51 %;
+  mit Bewerbern Platz 1 in 59 %, Server First Zwillinge 74 %, Nebelmotte 59 %. Erster Kill auf dem Server im Schnitt Woche 2,1 bzw. 3,2.
+  Bronze ist damit gewinnbar, aber nicht sicher.

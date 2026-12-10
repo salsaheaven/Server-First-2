@@ -3,7 +3,7 @@
 // Wer an einem Tag keine Aufgabe hat, trainiert (ein Anteil der EP eines vollen Dungeon-Laufs).
 
 import type { Random } from '../core/Random';
-import type { ChestResult, DayTask, DungeonData, DungeonRunResult, GroupAssignment, RaidDayResult } from '../core/types';
+import type { ChestResult, DayTask, DungeonData, DungeonRunResult, GroupAssignment, HeroDayResult, RaidDayResult } from '../core/types';
 import { DUNGEONS, TRAINING_XP_SHARE } from '../data/dungeons';
 import { runDungeon } from './DungeonRun';
 import type { Hero } from './Hero';
@@ -100,4 +100,17 @@ export function playRaidDay(context: DayContext, raidSeason: RaidSeason, tacticI
   const outcome: DayOutcome = { xpByHero: giveTrainingXp(context.heroes, raidIds, getFirstDungeon()), taskByHero: new Map(), raid };
   giveTaskXp(context, raidIds, raid.xpPerHero, 'raid', outcome);
   return outcome;
+}
+
+// Baut für jeden Helden des Kaders (in Kader-Reihenfolge) sein Tagesergebnis für den Bericht.
+// levelsBefore: das Level jedes Helden vor dem Tag. Wer keine Aufgabe hatte, hat trainiert.
+export function buildHeroResults(heroes: readonly Hero[], outcome: DayOutcome, levelsBefore: ReadonlyMap<string, number>): HeroDayResult[] {
+  return heroes.map((hero) => ({
+    heroId: hero.id,
+    task: outcome.taskByHero.get(hero.id) ?? 'training',
+    xpGained: outcome.xpByHero.get(hero.id) ?? 0,
+    levelBefore: levelsBefore.get(hero.id) ?? hero.getLevel(),
+    levelAfter: hero.getLevel(),
+    itemLevelAfter: hero.getItemLevel(),
+  }));
 }

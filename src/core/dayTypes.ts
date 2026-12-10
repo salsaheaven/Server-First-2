@@ -2,6 +2,7 @@
 // Werden über src/core/types.ts mit angeboten, damit alle Typen an einem Ort importiert werden können.
 
 import type { DungeonRunResult, Item, RaidDayResult, Weekday } from './types';
+import type { GuildKill } from './rivalTypes';
 
 // Warum eine Gruppe nicht erlaubt ist (für die Oberfläche).
 // size = nicht genau 5 Helden, unknownHero = Held nicht im Kader, duplicate = Held doppelt,
@@ -45,6 +46,7 @@ export interface DayReport {
   chest: ChestResult | undefined;
   raid: RaidDayResult | undefined;           // undefined: kein Raid-Tag
   unlockedDungeonId: string | undefined;     // Dungeon, der heute neu aufgegangen ist (undefined: keiner)
+  guildKills: GuildKill[];          // erste Boss-Kills heute: erst die eigene Gilde, dann die Rivalen (leer: keine)
   heroes: HeroDayResult[];          // jeder Held des Kaders, in Kader-Reihenfolge
   seasonOver: boolean;              // true, wenn nach diesem Tag die Saison vorbei ist
 }
