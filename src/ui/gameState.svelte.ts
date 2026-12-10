@@ -5,12 +5,22 @@
 
 import { Game } from '../core/Game';
 import { SaveManager, type KeyValueStore } from '../core/SaveManager';
-import type { DayReport, GroupAssignment, GroupProblem, Weekday } from '../core/types';
+import type { ChestResult, DayReport, GroupAssignment, GroupProblem, RaidStatus, Weekday } from '../core/types';
+import type { RaidLootOffer } from '../systems/RaidLoot';
 import { getWeek, getWeekday, isRaidDay } from '../systems/Calendar';
-import { toHeroView, type HeroView } from './views';
+import { getRaidBossName, toHeroView, type HeroView } from './views';
 
 // Welcher Bildschirm gerade zu sehen ist.
-export type Screen = 'group' | 'dayEnd';
+// 'group' = Planen vor „Tag beenden“ (an Raid-Tagen zeigt App dort den Raid-Bildschirm),
+// 'raidLoot' = Beute „1 aus 3“ nach einem Boss-Kill, 'dayEnd' = Tagesabschluss.
+export type Screen = 'group' | 'raidLoot' | 'dayEnd';
+
+// Die Beute „1 aus 3“, die gerade vergeben werden muss.
+export interface RaidLootView {
+  bossId: string;
+  bossName: string;
+  offers: RaidLootOffer[];
+}
 
 // Speicher im Browser. Ist localStorage gesperrt (z.B. privater Modus), wird einfach nicht gespeichert.
 const browserStore: KeyValueStore = {
@@ -39,12 +49,18 @@ class GameState {
   seasonOver = $state(false);
   group = $state.raw<GroupAssignment | undefined>(undefined);
   lastReport = $state.raw<DayReport | undefined>(undefined);
+  raidStatus = $state.raw<RaidStatus | undefined>(undefined);   // nächster Raid-Boss (undefined: diese Woche liegen alle)
+  tacticId = $state<string | undefined>(undefined);              // gewählte Taktik für den nächsten Raid-Tag
+  raidLoot = $state.raw<RaidLootView | undefined>(undefined);    // wartende Beute (undefined: keine)
+  lootPicks = $state.raw<ChestResult[]>([]);                    // heute vergebene Raid-Beute (für den Tagesabschluss)
 
   // Lädt den gespeicherten Spielstand oder startet eine neue Saison.
   constructor(saves: SaveManager) {
     this.saves = saves;
     this.game = saves.load() ?? Game.newSeason(Date.now());
     this.refresh();
+    // Wurde das Spiel mit offener Raid-Beute geschlossen, geht es dort weiter.
+    if (this.raidLoot !== undefined) this.screen = 'raidLoot';
   }
 
   // Prüft eine Gruppe, ohne sie aufzustellen (für Hinweise in der Oberfläche).
@@ -58,14 +74,34 @@ class GameState {
     this.afterChange();
   }
 
-  // Beendet den Tag und zeigt den Tagesabschluss.
+  // Wählt die Taktik für den nächsten Raid-Boss (undefined: ohne Taktik).
+  chooseTactic(tacticId: string | undefined): void {
+    this.tacticId = tacticId;
+  }
+
+  // Beendet den Tag. Nach einem Boss-Kill kommt erst die Beute „1 aus 3“, sonst gleich der Tagesabschluss.
+  // Solange Raid-Beute wartet, passiert nichts.
   endDay(): void {
-    if (this.game.isSeasonOver()) {
+    if (this.game.isSeasonOver() || this.raidLoot !== undefined) {
       return;
     }
-    this.lastReport = this.game.endDay();
+    // Die gewählte Taktik zählt nur, wenn es sie beim nächsten Boss auch gibt.
+    const tacticId = this.raidStatus?.tactics.some((tactic) => tactic.id === this.tacticId) === true ? this.tacticId : undefined;
+    this.lastReport = this.game.endDay({ tacticId });
+    this.tacticId = undefined;
+    this.lootPicks = [];
     this.afterChange();
-    this.screen = 'dayEnd';
+    this.screen = this.raidLoot === undefined ? 'dayEnd' : 'raidLoot';
+  }
+
+  // Vergibt eine Karte der wartenden Raid-Beute. Ist danach keine Beute mehr übrig, kommt der Tagesabschluss.
+  chooseRaidLoot(index: number): void {
+    if (this.raidLoot === undefined) {
+      return;
+    }
+    this.lootPicks = [...this.lootPicks, this.game.chooseRaidLoot(index)];
+    this.afterChange();
+    if (this.raidLoot === undefined) this.screen = 'dayEnd';
   }
 
   // Wechselt zu einem Bildschirm.
@@ -77,6 +113,8 @@ class GameState {
   newSeason(): void {
     this.game = Game.newSeason(Date.now());
     this.lastReport = undefined;
+    this.tacticId = undefined;
+    this.lootPicks = [];
     this.afterChange();
     this.screen = 'group';
   }
@@ -98,6 +136,9 @@ class GameState {
     this.week = getWeek(shownDay);
     this.raidDay = isRaidDay(shownDay);
     this.group = this.game.getGroup();
+    this.raidStatus = this.game.getRaidStatus();
+    const loot = this.game.getPendingRaidLoot();
+    this.raidLoot = loot === undefined ? undefined : { ...loot, bossName: getRaidBossName(loot.bossId) };
   }
 }
 

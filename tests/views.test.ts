@@ -1,7 +1,8 @@
 // Tests für Ticket #24: Ansichten für die Oberfläche.
 import { describe, expect, it } from 'vitest';
 import { Hero } from '../src/systems/Hero';
-import { fillText, toHeroView } from '../src/ui/views';
+import { TEXTS } from '../src/data/texts';
+import { fillText, getRaidBossName, getTacticHint, toHeroView } from '../src/ui/views';
 
 describe('toHeroView', () => {
   it('enthält alles, was eine Heldenkarte anzeigt', () => {
@@ -27,5 +28,14 @@ describe('fillText', () => {
   it('füllt Platzhalter und lässt unbekannte stehen', () => {
     expect(fillText('Tag {day} · Woche {week}', { day: 3, week: 1 })).toBe('Tag 3 · Woche 1');
     expect(fillText('+{upgrade} für {name}', { upgrade: 4 })).toBe('+4 für {name}');
+  });
+});
+
+describe('Raid-Hilfen', () => {
+  it('findet den Namen eines Raid-Bosses und den Satz zu einer Taktik', () => {
+    expect(getRaidBossName('sturmzwillinge')).toBe('Die Sturmzwillinge');
+    expect(getRaidBossName('unbekannt')).toBe('unbekannt');
+    expect(getTacticHint('careful')).toBe(TEXTS.raid.tacticHints.careful);
+    expect(getTacticHint('unbekannt')).toBe('');
   });
 });

@@ -5,10 +5,12 @@
   import type { HeroDayResult, RarityId } from '../../core/types';
   import { DUNGEONS } from '../../data/dungeons';
   import { RARITIES } from '../../data/rarities';
+  import { WOLKENZITADELLE } from '../../data/raids';
   import { TEXTS } from '../../data/texts';
+  import { getBossMechanics, getRaidBoss } from '../../systems/RaidDay';
   import HeroCard from '../components/HeroCard.svelte';
   import { gameState } from '../gameState.svelte';
-  import { fillText, type HeroView } from '../views';
+  import { fillText, getRaidBossName, type HeroView } from '../views';
 
   // Der Tagesbericht kann fehlen, wenn noch kein Tag beendet wurde.
   const report = $derived(gameState.lastReport);
@@ -30,9 +32,18 @@
     return rarity ? rarity.name : rarityId;
   }
 
+  // Der Name einer Boss-Mechanik (z.B. „Doppelzauber“).
+  function mechanicName(bossId: string, mechanicId: string): string {
+    const boss = getRaidBoss(WOLKENZITADELLE, bossId);
+    const mechanic = getBossMechanics(boss).find((entry) => entry.id === mechanicId);
+    return mechanic ? mechanic.name : mechanicId;
+  }
+
   // Der Text, was ein Held an diesem Tag gemacht hat.
   function taskText(result: HeroDayResult): string {
-    return result.task === 'dungeon' ? TEXTS.dayEnd.dungeon : TEXTS.dayEnd.training;
+    if (result.task === 'dungeon') return TEXTS.dayEnd.dungeon;
+    if (result.task === 'raid') return TEXTS.dayEnd.raid;
+    return TEXTS.dayEnd.training;
   }
 </script>
 
@@ -40,7 +51,28 @@
   <h2>{TEXTS.dayEnd.title}</h2>
 
   {#if report}
-    {#if report.dungeonRun}
+    {#if report.raid}
+      {@const raid = report.raid}
+      <div class="card raid">
+        {#if raid.attempts.length === 0}
+          <p class="line">{TEXTS.dayEnd.raidAllDown}</p>
+        {:else}
+          {#each raid.attempts as attempt (attempt.bossId)}
+            {#if attempt.won}
+              <p class="line good">{fillText(TEXTS.dayEnd.raidWon, { boss: getRaidBossName(attempt.bossId) })}</p>
+            {:else}
+              <p class="line">{fillText(TEXTS.dayEnd.raidWipe, { boss: getRaidBossName(attempt.bossId), percent: attempt.bossHealthPercent })}</p>
+              {#if attempt.bossHealthPercent < attempt.bestHealthPercentBefore}
+                <p class="line new-best">{TEXTS.dayEnd.raidNewBest}</p>
+              {/if}
+            {/if}
+            {#if attempt.revealedMechanicId}
+              <p class="line">{fillText(TEXTS.dayEnd.raidRevealed, { mechanic: mechanicName(attempt.bossId, attempt.revealedMechanicId) })}</p>
+            {/if}
+          {/each}
+        {/if}
+      </div>
+    {:else if report.dungeonRun}
       {@const run = report.dungeonRun}
       <div class="card dungeon">
         <p class="line">
@@ -86,6 +118,28 @@
         {/if}
       </div>
     {/if}
+
+    {#each gameState.lootPicks as pick (pick.item.id)}
+      <div class="card chest" style:--rarity="var(--rarity-{pick.item.rarity})">
+        <p class="line">
+          {fillText(TEXTS.dayEnd.raidLootPick, {
+            slot: TEXTS.slots[pick.item.slot],
+            rarity: rarityName(pick.item.rarity),
+            itemLevel: pick.item.itemLevel,
+          })}
+        </p>
+        {#if pick.recipientId}
+          <p class="line">
+            {fillText(TEXTS.dayEnd.chestFor, {
+              upgrade: pick.upgrade,
+              name: findHero(pick.recipientId)?.name ?? '',
+            })}
+          </p>
+        {:else}
+          <p class="line">{TEXTS.dayEnd.chestGifted}</p>
+        {/if}
+      </div>
+    {/each}
 
     <div class="list">
       {#each report.heroes as result (result.heroId)}
@@ -167,7 +221,8 @@
     color: var(--text-soft);
   }
 
-  .level-up {
+  .level-up,
+  .new-best {
     margin: 0;
     font-weight: 700;
     color: var(--sun);
