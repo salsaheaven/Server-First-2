@@ -10,7 +10,7 @@ import type { SceneSpeed } from '../scene/BattleScene';
 import type { RaidLootOffer } from '../systems/RaidLoot';
 import { getWeek, getWeekday, isRaidDay } from '../systems/Calendar';
 import { getDayBattle, type DayBattle } from './battleView';
-import { getRaidBossName, toDungeonViews, toHeroView, type DungeonView, type HeroView } from './views';
+import { getRaidBossName, toApplicantView, toDungeonViews, toHeroView, type DungeonView, type HeroView } from './views';
 
 // Welcher Bildschirm gerade zu sehen ist.
 // 'group' = Planen vor „Tag beenden“ (an Raid-Tagen zeigt App dort den Raid-Bildschirm),
@@ -51,6 +51,8 @@ class GameState {
   seasonOver = $state(false);
   group = $state.raw<GroupAssignment | undefined>(undefined);
   dungeons = $state.raw<DungeonView[]>([]);                      // alle Dungeons, offen oder noch gesperrt
+  applicants = $state.raw<HeroView[]>([]);                       // Bewerber dieser Woche, so wie sie in den Kader kämen
+  rosterFull = $state(false);                                    // voller Kader: niemand kann mehr aufgenommen werden
   lastReport = $state.raw<DayReport | undefined>(undefined);
   raidStatus = $state.raw<RaidStatus | undefined>(undefined);   // nächster Raid-Boss (undefined: diese Woche liegen alle)
   tacticId = $state<string | undefined>(undefined);              // gewählte Taktik für den nächsten Raid-Tag
@@ -76,6 +78,13 @@ class GameState {
   // Stellt eine Gruppe auf oder löst sie mit undefined auf.
   setGroup(assignment: GroupAssignment | undefined): void {
     this.game.setGroup(assignment);
+    this.afterChange();
+  }
+
+  // Nimmt einen Bewerber in den Kader auf. Bei vollem Kader passiert nichts.
+  hireApplicant(applicantId: string): void {
+    if (this.game.isRosterFull()) return;
+    this.game.hireApplicant(applicantId);
     this.afterChange();
   }
 
@@ -155,6 +164,8 @@ class GameState {
     this.raidDay = isRaidDay(shownDay);
     this.group = this.game.getGroup();
     this.dungeons = toDungeonViews(this.game.getUnlockedDungeonIds());
+    this.applicants = this.game.getApplicants().map((applicant) => toApplicantView(applicant));
+    this.rosterFull = this.game.isRosterFull();
     this.raidStatus = this.game.getRaidStatus();
     const loot = this.game.getPendingRaidLoot();
     this.raidLoot = loot === undefined ? undefined : { ...loot, bossName: getRaidBossName(loot.bossId) };

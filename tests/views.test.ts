@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Hero } from '../src/systems/Hero';
 import { TEXTS } from '../src/data/texts';
-import { fillText, getRaidBossName, getTacticHint, toHeroView } from '../src/ui/views';
+import { fillText, getRaidBossName, getTacticHint, toApplicantView, toHeroView } from '../src/ui/views';
 
 describe('toHeroView', () => {
   it('enthält alles, was eine Heldenkarte anzeigt', () => {
@@ -37,5 +37,19 @@ describe('Raid-Hilfen', () => {
     expect(getRaidBossName('unbekannt')).toBe('unbekannt');
     expect(getTacticHint('careful')).toBe(TEXTS.raid.tacticHints.careful);
     expect(getTacticHint('unbekannt')).toBe('');
+  });
+});
+
+describe('toApplicantView', () => {
+  it('zeigt einen Bewerber so, wie er als Held in den Kader käme', () => {
+    const view = toApplicantView({ id: 'bewerber-2', name: 'Lootfee', classId: 'shaman', rarity: 'blue', level: 3, itemLevel: 5 });
+    expect(view.id).toBe('bewerber-2');
+    expect(view.name).toBe('Lootfee');
+    expect(view.className).toBe('Schamane');
+    expect(view.roleName).toBe(TEXTS.roles.healer);
+    expect(view.rarity).toBe('blue');
+    expect(view.level).toBe(3);
+    expect(view.itemLevel).toBe(5);
+    expect(view.xp).toBe(0);
   });
 });

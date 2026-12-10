@@ -4,6 +4,7 @@
 <script lang="ts">
   import { GROUP_ROLES } from '../../data/heroes';
   import { TEXTS } from '../../data/texts';
+  import ApplicantPanel from '../components/ApplicantPanel.svelte';
   import ChatPanel from '../components/ChatPanel.svelte';
   import HeroCard from '../components/HeroCard.svelte';
   import { gameState } from '../gameState.svelte';
@@ -90,6 +91,7 @@
 
 <section class="group-screen">
   <ChatPanel />
+  <ApplicantPanel />
 
   <div class="dungeons">
     {#each gameState.dungeons as option (option.id)}

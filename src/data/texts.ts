@@ -55,6 +55,14 @@ export const TEXTS = {
       lockedDungeon: 'Dieser Dungeon ist noch nicht offen.',
     },
   },
+  applicants: {
+    title: 'Bewerber dieser Woche',
+    hint: 'Sie warten bis Sonntag. Aufnehmen kostet nichts.',
+    hire: 'Aufnehmen',
+    roster: 'Kader: {count} von {max}',
+    full: 'Der Kader ist voll.',
+    none: 'Diese Woche sind keine Bewerber mehr da. Am Montag kommen neue.',
+  },
   dayEnd: {
     title: 'Tagesabschluss',
     dungeonUnlocked: 'Neuer Dungeon offen: {dungeon}!',
