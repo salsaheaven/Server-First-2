@@ -39,6 +39,9 @@ Alle Zahlen sind **Startwerte**; sie stehen später in `src/data/` und werden mi
 - **Gruppe = 5:** 1 Tank, 1 Heiler, 3 Schaden. **Raid = 10** (2 Gruppen).
 - **Kader:** Start mit 5 Helden, höchstens **12**.
 - **Tagesaufgabe:** Dungeon (in einer Gruppe) oder **Training** (automatisch für alle ohne Gruppe, ca. 30 % der Dungeon-EP). Am Wochenende ist der Raid die einzige Aufgabe.
+- **Zwei Gruppen:** Ab 10 Helden im Kader kann eine zweite Gruppe aufgestellt werden, in denselben oder einen anderen offenen Dungeon. Jede Gruppe bekommt ihre eigene Kiste.
+- **Raid-Aufstellung:** Der Spieler wählt bis zu 10 Helden für den Raid (2 Tanks, 2 Heiler, 6 Schaden). Wählt er niemanden, stellt das Spiel wie bisher nach Item-Level auf.
+  Freie Plätze füllen Gäste. Wer nicht dabei ist, sitzt „auf der Bank“ (Stimmung sinkt).
 
 ### 3.3 Bewerber
 - Jeden **Montag** erscheinen 3 Bewerber (zufällige Klasse aus allen 8, Seltenheit nach Woche: anfangs grün/blau, ab Woche 3 auch lila, ab Woche 5 selten orange).
@@ -48,14 +51,34 @@ Alle Zahlen sind **Startwerte**; sie stehen später in `src/data/` und werden mi
 - Zahlen und Namen in `src/data/applicants.ts`.
 
 ### 3.4 Stimmung
-- Ein **Gesicht mit 3 Stufen** (😊 😐 😢), keine sichtbare Zahl.
-- **Sinkt:** am Raid-Tag nicht dabei („auf der Bank“), bei Raid-Beute leer ausgegangen, 3 Tage am Stück nur Training.
-- **Steigt:** Boss-Kill, Beute bekommen, Level-Up-Wahl.
-- **Folge:** Wer am Saisonende 😢 ist, kann kein Veteran werden und verabschiedet sich lieb. Während der Saison geht niemand.
+- Ein **Gesicht mit 3 Stufen** (😊 😐 😢), keine sichtbare Zahl (intern ein Wert, Zahlen in `src/data/mood.ts`).
+- **Sinkt:** am Raid-Tag nicht dabei („auf der Bank“), 3 Tage am Stück nur Training.
+- **Steigt:** Boss-Kill, Beute bekommen, erfüllter Wunsch (3.6), Level-Up-Wahl.
+- **Folge in der Saison:** 😊 kämpft mit etwas mehr Kraft, 😢 mit etwas weniger (Startwert ±5 %). So zählt die Stimmung im Raid.
+- **Folge am Saisonende:** Wer 😢 ist, kann kein Veteran werden und verabschiedet sich lieb. Während der Saison geht niemand.
 
 ### 3.5 Die Helden sind Spieler
 - Spielernamen wie „Heilomat“, „xXSchattenXx“, „BrokkLP“, „OmaGerda“, „Kaffeetank“ (Liste in `src/data/`).
 - Jeder hat eine kleine Persönlichkeit, die nur in Chat-Texten auftaucht (z.B. „Frühaufsteher“, „Theorycrafter“, „bringt immer Kuchen mit“).
+
+### 3.6 Real Life: Absagen und Wünsche
+Die Helden haben ein Leben neben dem Spiel. Das sorgt dafür, dass man die Gruppen immer wieder neu plant.
+- Zu Beginn jedes Tages kann im Gilden-Chat etwas passieren (etwa jeden zweiten Tag, Zahlen in `src/data/realLife.ts`):
+  - **Absage:** „Bin heute beim Fußball, sorry!“ Der Held ist **heute nicht da**: Er kann weder in eine Gruppe noch in den Raid und bekommt keine EP.
+    Steht er in der aufgestellten Gruppe, muss sie neu aufgestellt werden (sonst trainieren heute alle).
+  - **Wunsch:** „Ich würd heute gern mit OmaGerda in eine Gruppe“ oder „heute mal in den Flüsterwald“. Erfüllt man ihn, steigt die Stimmung.
+    Nicht erfüllt passiert nichts (keine Strafe), aber der Wunsch kostet oft die beste Gruppe: Vor- und Nachteil.
+- Am Raid-Wochenende sind Absagen seltener, damit der Raid nicht kippt. Es sagt nie mehr als ein Held am Tag ab.
+
+### 3.7 Helden-Steckbrief
+Jede Heldenkarte lässt sich antippen (außer beim Auswählen der Gruppe, dort gibt es ein kleines ⓘ). Es öffnet sich ein Steckbrief:
+- **Kopf:** Klassen-Symbol, Name, Klasse und Rolle, Seltenheit, Level mit EP-Balken, Item-Level, Stimmung (Gesicht).
+- **Werte:** Leben, Kraft, Rüstung, Krit-Chance (fertig berechnet, so wie im Kampf).
+- **Ausrüstung:** die 3 Plätze mit Seltenheit und Item-Level (leer: „—“).
+- **Fähigkeiten:** die 3 Fähigkeiten der Klasse mit einem Satz Erklärung, der Konter hervorgehoben („Unterbrechen: stoppt große Zauber“).
+- **Level-Up-Boni:** die schon gewählten Boni und welche Stufen noch kommen (Level 5, 10, 15, 20, siehe 3.1).
+- **Über mich:** ein kleiner Lore-Text als Spieler (Persönlichkeit aus 3.5), z.B. „OmaGerda spielt seit 2004, bringt immer Kekse mit und heilt lieber zu früh als zu spät.“
+  Texte je Held in `src/data/`; Bewerber bekommen einen Text passend zu ihrer Persönlichkeit.
 
 ---
 
@@ -117,6 +140,8 @@ Also 1 Tank, 1 Heiler, 3 Schaden mit den Kontern Unterbrechen und Fluch lösen.
 - **Kein Inventar.** Ein ersetztes Item wird automatisch **an einen Gast-Spieler verschenkt** und bringt ein wenig Gilden-EP.
 
 ### 5.2 Dungeon-Kisten
+- **Der Spieler verteilt die Kiste selbst:** Nach dem Lauf zeigt die Kiste die Helden mit einem Upgrade (größtes zuerst vorgeschlagen). Man tippt einen an
+  oder verschenkt das Item. Beute bekommen hebt die Stimmung. (Ersetzt die automatische Verteilung vom 2026-12-09.)
 - Jeder Dungeon-Run bringt **eine Kiste** (Öffnen mit Animation und Sound).
 - Das Item geht **automatisch an den Helden mit dem größten Upgrade**. Ist es für niemanden ein Upgrade, wird es verschenkt (Gilden-EP).
 - **Pity:** Nach einer Reihe Kisten ohne Blau oder besser ist die nächste garantiert mindestens Blau (Zahlen in `src/data/`).
@@ -347,6 +372,8 @@ Ziel: etwa 15–20 Saisons bis zum Finale.
 1. **Projektgerüst:** Vite, TypeScript, Svelte, Vitest, ESLint, CI, GitHub Pages, OpenCode-Konfiguration
 2. **Vertical Slice (eine Woche):** 4 Klassen, 1 Dungeon, 1 Raid-Boss, Kisten, EP-Balken, Kampf-Szene, Cozy-Aussehen. Ohne Meta, Rivalen, Stimmung. **(fertig, 2026-12-10)**
 3. **Volle Bronze-Saison:** 4 Dungeons, 6 Raid-Bosse, Rivalen, Stimmung, Saisonende
+   - **Runde „Entscheidungen“ (Reihenfolge):** A Stimmung + Beute selbst verteilen, parallel der Helden-Steckbrief (3.7) → B Real Life (Absagen, Wünsche)
+     → C Raid-Aufstellung → D Zwei Gruppen → E Level-Up-Wahl (wird im Steckbrief angezeigt)
 4. **Meta:** Gildenlevel, Veteranen, Freischaltungen, Chronik
 5. **Version 1:** Silber-Liga, 6 Klassen, Feinschliff, Veröffentlichung
 
@@ -472,3 +499,7 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
 - **2026-12-10: Bronze-Saison, alle drei Etappen fertig.** Mehr Inhalt (Flüsterwald, Mutter Nebelmotte, Dungeon-Wahl), Bewerber (Leiste zum Aufnehmen, einklappbar),
   Rivalen (Rangliste im Raid-Bildschirm und am Saisonende, Server-Ticker im Tagesabschluss). **Offen:** Glückwünsche im Gilden-Chat nach Kills,
   Chat reagiert auf Ereignisse, doppelter „Neue Saison“-Knopf, Dungeon 3, Stimmung (3.4).
+- **2026-12-10: Mehr Entscheidungen an jedem Tag (Wunsch des Produkt-Chefs nach dem Handy-Test).** Bisher: einmal Gruppe wählen, dann nur „Tag beenden“.
+  Neu geplant: Beute selbst verteilen (5.2), Raid-Aufstellung und zwei Gruppen (3.2), Real Life mit Absagen und Wünschen (3.6, Idee des Produkt-Chefs),
+  Level-Up-Wahl (3.1), Helden-Steckbrief zum Antippen (3.7, ebenfalls Wunsch des Produkt-Chefs). Die Stimmung bekommt eine Folge schon in der Saison (±5 % Kraft), damit Bank, Beute und Wünsche zählen.
+  Absagen sind keine „Verletzungen“ (bewusst nicht im Spiel): Sie dauern nur einen Tag und sind lieb erzählt.
