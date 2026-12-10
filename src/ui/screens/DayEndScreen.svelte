@@ -10,6 +10,7 @@
   import { TEXTS } from '../../data/texts';
   import { getBossMechanics, getRaidBoss } from '../../systems/RaidDay';
   import HeroCard from '../components/HeroCard.svelte';
+  import KillTicker from '../components/KillTicker.svelte';
   import { gameState } from '../gameState.svelte';
   import { playSound } from '../sound';
   import { fillText, getDungeonName, getRaidBossName, type HeroView } from '../views';
@@ -107,6 +108,8 @@
         <p class="line">{TEXTS.dayEnd.noDungeon}</p>
       </div>
     {/if}
+
+    <KillTicker kills={gameState.todayKills} />
 
     {#if report.chest}
       {@const chest = report.chest}
