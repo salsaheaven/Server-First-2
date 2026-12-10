@@ -26,6 +26,8 @@ export const TEXTS = {
     raidDay: 'Raid-Tag',
     endDay: 'Tag beenden',
     seasonOver: 'Die Saison ist vorbei',
+    soundOn: 'Ton an',
+    soundOff: 'Ton aus',
   },
   hero: {
     level: 'Level {level}',

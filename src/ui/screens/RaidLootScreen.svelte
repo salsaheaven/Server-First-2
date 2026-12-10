@@ -6,6 +6,7 @@
   import { RARITIES } from '../../data/rarities';
   import { TEXTS } from '../../data/texts';
   import { gameState } from '../gameState.svelte';
+  import { playSound } from '../sound';
   import { fillText } from '../views';
 
   // Anzeigename einer Seltenheit (z.B. „Blau“).
@@ -52,7 +53,7 @@
           <p class="for nobody">{TEXTS.raidLoot.cardNobody}</p>
         {/if}
 
-        <button onclick={() => gameState.chooseRaidLoot(index)}>{TEXTS.raidLoot.choose}</button>
+        <button onclick={() => { playSound('chest'); gameState.chooseRaidLoot(index); }}>{TEXTS.raidLoot.choose}</button>
       </div>
     {/each}
   {/if}

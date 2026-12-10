@@ -3,6 +3,7 @@
      Der Bildschirm liest nur aus gameState und ruft nur dessen Methoden auf. -->
 <script lang="ts">
   import type { HeroDayResult, RarityId } from '../../core/types';
+  import { onMount } from 'svelte';
   import { DUNGEONS } from '../../data/dungeons';
   import { RARITIES } from '../../data/rarities';
   import { WOLKENZITADELLE } from '../../data/raids';
@@ -10,16 +11,22 @@
   import { getBossMechanics, getRaidBoss } from '../../systems/RaidDay';
   import HeroCard from '../components/HeroCard.svelte';
   import { gameState } from '../gameState.svelte';
+  import { playSound } from '../sound';
   import { fillText, getRaidBossName, type HeroView } from '../views';
 
   // Der Tagesbericht kann fehlen, wenn noch kein Tag beendet wurde.
   const report = $derived(gameState.lastReport);
 
-  // Sucht die Anzeige-Daten eines Helden aus dem Kader.
-  function findHero(heroId: string): HeroView | undefined {
-    return gameState.heroes.find((hero) => hero.id === heroId);
-  }
+  // Einmal beim Öffnen: Fanfare beim Level-Aufstieg, sonst der Kisten-Klang.
+  onMount(() => {
+    const current = gameState.lastReport;
+    if (current === undefined) return;
+    if (current.heroes.some((result) => result.levelAfter > result.levelBefore)) playSound('levelUp');
+    else if (current.chest) playSound('chest');
+  });
 
+  // Sucht die Anzeige-Daten eines Helden aus dem Kader.
+  function findHero(heroId: string): HeroView | undefined { return gameState.heroes.find((hero) => hero.id === heroId); }
   // Zahl der Begegnungen eines Dungeons (für „x von y Begegnungen“).
   function encounterCount(dungeonId: string): number {
     const dungeon = DUNGEONS.find((entry) => entry.id === dungeonId);
