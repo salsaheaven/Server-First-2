@@ -3,7 +3,7 @@
 // Der Kampf endet, sobald eine Seite komplett tot ist, spätestens nach COMBAT_RULES.maxRounds (dann verloren).
 
 import type { Random } from '../../core/Random';
-import type { BattleOptions, BattleResult, EnemyData } from '../../core/types';
+import type { BattleFighter, BattleOptions, BattleResult, EnemyData } from '../../core/types';
 import { COMBAT_RULES } from '../../data/combatRules';
 import type { Hero } from '../Hero';
 import { Battle } from './Battle';
@@ -17,18 +17,26 @@ export function simulateBattle(
   heroes: readonly Hero[], enemies: readonly EnemyData[], random: Random, options: BattleOptions = {},
 ): BattleResult {
   const guestIds = options.guestIds ?? [];
-  const battle = new Battle(
-    heroes.map((hero) => Combatant.fromHero(hero, guestIds.includes(hero.id))),
-    enemies.map((enemy, position) => Combatant.fromEnemy(enemy, position)),
-    random,
-    options.tactic,
-  );
+  const heroCombatants = heroes.map((hero) => Combatant.fromHero(hero, guestIds.includes(hero.id)));
+  const enemyCombatants = enemies.map((enemy, position) => Combatant.fromEnemy(enemy, position));
+  const battle = new Battle(heroCombatants, enemyCombatants, random, options.tactic);
+
+  // Die Kämpfer so festhalten, wie sie zu Beginn waren (die Helden können danach aufsteigen).
+  const fighters: BattleFighter[] = [
+    ...heroes.map((hero, index) => ({
+      id: hero.id, name: hero.name, isHero: true, maxHealth: heroCombatants[index]?.maxHealth ?? 0, classId: hero.classId,
+    })),
+    ...enemies.map((enemy, position) => ({
+      id: enemyCombatants[position]?.id ?? enemy.id, name: enemy.name, isHero: false,
+      maxHealth: enemyCombatants[position]?.maxHealth ?? enemy.maxHealth, enemyId: enemy.id,
+    })),
+  ];
 
   while (battle.round < COMBAT_RULES.maxRounds && !battle.isDecided()) {
     battle.round += 1;
     playRound(battle);
   }
-  return buildResult(battle);
+  return buildResult(battle, fighters);
 }
 
 // Spielt eine Runde. Nach jedem Zug wird geprüft, ob der Kampf schon entschieden ist.
@@ -73,7 +81,7 @@ function countDownTimedEffects(battle: Battle): void {
 }
 
 // Baut das Ergebnis aus dem Endzustand des Kampfes.
-function buildResult(battle: Battle): BattleResult {
+function buildResult(battle: Battle, fighters: BattleFighter[]): BattleResult {
   const bosses = battle.enemies.filter((enemy) => enemy.isBoss);
   const measured = bosses.length > 0 ? bosses : battle.enemies;
   const health = measured.reduce((total, enemy) => total + enemy.health, 0);
@@ -89,6 +97,7 @@ function buildResult(battle: Battle): BattleResult {
     mechanicsCountered: battle.mechanicsCountered,
     mechanicsHit: battle.mechanicsHit,
     events: battle.events,
+    fighters,
   };
 }
 

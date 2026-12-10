@@ -416,3 +416,9 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Woche 1 (Lvl 6): 0 %; Woche 2 (Lvl 8): 0 %, mit Vorsichtig nur knapp verloren; Woche 3 (Lvl 10): ohne Taktik 28 %, Vorsichtig 63 %, Alles rein 2 %, Einer nach dem anderen 100 %;
   Woche 4 (Lvl 12): 95–100 %. **Beobachtung:** Mehr Schaden ist nicht immer besser (Lvl 13 ohne Taktik nur 67 %, weil der erste Zwilling früher fällt und Phase 2 länger dauert).
   Mit Taktik 100 %. Gewollt im Sinne „jede Wahl hat Vor- und Nachteile“; mit dem Saison-Bot weiter beobachten.
+- **2026-12-10 – Runde 4: Szene, Chat, Klänge (Tickets #49, #50, #51):**
+  - **Kampf des Tages (gebaut, #51):** Nach „Tag beenden“ läuft genau **ein** Kampf als Szene: im Dungeon der letzte Kampf (Boss oder der verlorene Kampf), im Raid der letzte Versuch.
+    Alle Kämpfe nacheinander wären an jedem Tag zu lang. Tempo 1x/2x/4x (wird für die nächsten Kämpfe gemerkt), „Überspringen“, danach „Weiter“ zur Beute bzw. zum Tagesabschluss.
+    Trainingstage ohne Kampf gehen direkt zum Tagesabschluss. Das Kampf-Ergebnis hält dafür die Kämpfer zu Kampfbeginn fest (`BattleResult.fighters`), weil die Helden nach dem Tag schon aufgestiegen sind.
+  - **Gilden-Chat (#49):** vorerst nur nach Tag (Tag 1–8, Inhalte in `src/data/chat.ts`), OmaGerda erklärt Gruppe, Kiste, Item-Level, Konter, Raid, Taktik und Wochen-Sperre. Noch kein Chat nach Ereignissen (Kill, Wipe).
+  - **Klänge (#50):** vorerst **keine Sound-Dateien**: Der Browser erzeugt weiche Töne selbst (Web-Audio, Zahlen in `src/data/sounds.ts`). CC0-Sounds können sie später ersetzen. Ton aus/an wird im Browser gemerkt.

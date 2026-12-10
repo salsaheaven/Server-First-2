@@ -25,7 +25,7 @@
       <button class="new-season" onclick={() => gameState.newSeason()}>{TEXTS.app.newSeason}</button>
     </div>
   {:else}
-    <button class="end-day" disabled={gameState.raidLoot !== undefined} onclick={() => gameState.endDay()}>{TEXTS.topBar.endDay}</button>
+    <button class="end-day" disabled={gameState.raidLoot !== undefined || gameState.screen === 'battle'} onclick={() => gameState.endDay()}>{TEXTS.topBar.endDay}</button>
   {/if}
 </header>
 

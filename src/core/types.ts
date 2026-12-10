@@ -208,6 +208,7 @@ export interface BattleResult {
   mechanicsCountered: number;
   mechanicsHit: number;
   events: BattleEvent[];
+  fighters: BattleFighter[];               // alle Kämpfer zu Kampfbeginn: erst die Helden, dann die Gegner
 }
 
 // ---------------------------------------------------------------------------
@@ -235,6 +236,10 @@ export interface DungeonRunResult {
   bossHealthPercent: number;    // 0 bei Boss-Kill; Boss-Kampf verloren: dessen Wert; Boss nicht erreicht: 100
   xpPerHero: number;            // encountersWon × xpPerEncounter, bei Boss-Kill + xpBossBonus
 }
+
+// Die Kämpfer eines Kampfes stehen in battleTypes.ts.
+import type { BattleFighter } from './battleTypes';
+export type { BattleFighter } from './battleTypes';
 
 // Die Typen für den Tag-Ablauf stehen in dayTypes.ts (eigene Datei, damit diese hier kurz bleibt).
 export type { ChestResult, DayReport, DayTask, GroupAssignment, GroupProblem, HeroDayResult } from './dayTypes';

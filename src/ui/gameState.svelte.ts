@@ -6,14 +6,16 @@
 import { Game } from '../core/Game';
 import { SaveManager, type KeyValueStore } from '../core/SaveManager';
 import type { ChestResult, DayReport, GroupAssignment, GroupProblem, RaidStatus, Weekday } from '../core/types';
+import type { SceneSpeed } from '../scene/BattleScene';
 import type { RaidLootOffer } from '../systems/RaidLoot';
 import { getWeek, getWeekday, isRaidDay } from '../systems/Calendar';
+import { getDayBattle, type DayBattle } from './battleView';
 import { getRaidBossName, toHeroView, type HeroView } from './views';
 
 // Welcher Bildschirm gerade zu sehen ist.
 // 'group' = Planen vor „Tag beenden“ (an Raid-Tagen zeigt App dort den Raid-Bildschirm),
-// 'raidLoot' = Beute „1 aus 3“ nach einem Boss-Kill, 'dayEnd' = Tagesabschluss.
-export type Screen = 'group' | 'raidLoot' | 'dayEnd';
+// 'battle' = Kampf des Tages als Szene, 'raidLoot' = Beute „1 aus 3“ nach einem Boss-Kill, 'dayEnd' = Tagesabschluss.
+export type Screen = 'group' | 'battle' | 'raidLoot' | 'dayEnd';
 
 // Die Beute „1 aus 3“, die gerade vergeben werden muss.
 export interface RaidLootView {
@@ -53,6 +55,8 @@ class GameState {
   tacticId = $state<string | undefined>(undefined);              // gewählte Taktik für den nächsten Raid-Tag
   raidLoot = $state.raw<RaidLootView | undefined>(undefined);    // wartende Beute (undefined: keine)
   lootPicks = $state.raw<ChestResult[]>([]);                    // heute vergebene Raid-Beute (für den Tagesabschluss)
+  dayBattle = $state.raw<DayBattle | undefined>(undefined);     // Kampf des Tages für die Szene (undefined: kein Kampf)
+  battleSpeed = $state<SceneSpeed>(1);                           // zuletzt gewähltes Tempo der Szene
 
   // Lädt den gespeicherten Spielstand oder startet eine neue Saison.
   constructor(saves: SaveManager) {
@@ -79,8 +83,8 @@ class GameState {
     this.tacticId = tacticId;
   }
 
-  // Beendet den Tag. Nach einem Boss-Kill kommt erst die Beute „1 aus 3“, sonst gleich der Tagesabschluss.
-  // Solange Raid-Beute wartet, passiert nichts.
+  // Beendet den Tag. Gab es einen Kampf, kommt zuerst die Szene. Danach nach einem Boss-Kill die Beute „1 aus 3“,
+  // sonst gleich der Tagesabschluss. Solange Raid-Beute wartet, passiert nichts.
   endDay(): void {
     if (this.game.isSeasonOver() || this.raidLoot !== undefined) {
       return;
@@ -90,8 +94,20 @@ class GameState {
     this.lastReport = this.game.endDay({ tacticId });
     this.tacticId = undefined;
     this.lootPicks = [];
+    this.dayBattle = getDayBattle(this.lastReport);
     this.afterChange();
+    if (this.dayBattle !== undefined) this.screen = 'battle';
+    else this.finishBattle();
+  }
+
+  // Die Szene ist vorbei (oder es gab keinen Kampf): weiter zur Beute bzw. zum Tagesabschluss.
+  finishBattle(): void {
     this.screen = this.raidLoot === undefined ? 'dayEnd' : 'raidLoot';
+  }
+
+  // Merkt sich das Tempo der Szene für die nächsten Kämpfe.
+  setBattleSpeed(speed: SceneSpeed): void {
+    this.battleSpeed = speed;
   }
 
   // Vergibt eine Karte der wartenden Raid-Beute. Ist danach keine Beute mehr übrig, kommt der Tagesabschluss.
@@ -115,6 +131,7 @@ class GameState {
     this.lastReport = undefined;
     this.tacticId = undefined;
     this.lootPicks = [];
+    this.dayBattle = undefined;
     this.afterChange();
     this.screen = 'group';
   }
