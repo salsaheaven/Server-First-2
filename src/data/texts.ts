@@ -105,4 +105,13 @@ export const TEXTS = {
     cardNobody: 'Für niemanden ein Upgrade',
     choose: 'Nehmen',
   },
+  battle: {
+    dungeonTitle: '{dungeon} · Kampf {number} von {total}',
+    raidTitle: '{raid} · {boss}',
+    won: 'Sieg!',
+    lost: 'Verloren: Dem Gegner bleiben {percent} %.',
+    speed: '{speed}x',
+    skip: 'Überspringen',
+    next: 'Weiter',
+  },
 } as const;

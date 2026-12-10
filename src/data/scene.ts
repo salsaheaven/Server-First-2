@@ -21,3 +21,13 @@ export const SCENE_LAYOUT = {
 
 // Die möglichen Tempo-Stufen.
 export const SCENE_SPEEDS = [1, 2, 4] as const;
+
+// Symbole der Gegner in der Szene (vorerst Emoji, später Pixel-Art). Unbekannte Gegner bekommen DEFAULT_ENEMY_ICON.
+export const ENEMY_ICONS: Readonly<Record<string, string>> = {
+  pilzling: '🌱',
+  sporenwirker: '🧙',
+  morla: '🍄',
+  blitz: '⚡',
+  donner: '🌩️',
+};
+export const DEFAULT_ENEMY_ICON = '👾';
