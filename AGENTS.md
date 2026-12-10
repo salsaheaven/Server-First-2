@@ -5,8 +5,8 @@ Lies sie vollständig, bevor du etwas änderst. Was das Spiel ist, steht in `VIS
 
 ## Rollen
 
-- **Produkt-Chef (Mensch):** entscheidet, testet am Handy, mergt Pull Requests.
-- **Architekt + Lead Designer (Claude):** pflegt `KONZEPT.md`, legt Schnittstellen, Typen und Tests fest, schreibt Tickets, prüft Pull Requests.
+- **Produkt-Chef (Mensch):** entscheidet und testet am Handy. Geprüfte Pull Requests mergt Claude.
+- **Architekt + Lead Designer (Claude):** pflegt `KONZEPT.md`, legt Schnittstellen, Typen und Tests fest, schreibt Tickets, prüft und mergt Pull Requests.
 - **Entwickler (OpenCode-Agent):** setzt genau **ein** Ticket um und öffnet einen Pull Request.
 
 ## Arbeitsablauf für ein Ticket
