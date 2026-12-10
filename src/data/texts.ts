@@ -19,6 +19,7 @@ export const TEXTS = {
     guardian: '🛡️', bearwarden: '🐻', priestess: '✨', shaman: '🌿',
     rogue: '🗡️', berserker: '🪓', mage: '🔮', huntress: '🏹',
   },
+  chat: { title: 'Gilden-Chat' },
   topBar: {
     day: 'Tag {day}',
     week: 'Woche {week}',
