@@ -202,9 +202,14 @@ Später (ab Silber) kommen weitere Bosse in einen Pool, aus dem jede Saison 6 ge
 
 ## 8. Saison und Liga
 
-### 8.1 Rivalen (Entwurf)
-- **4 Rivalen-Gilden pro Server**, aus einem Pool, mit fester Persönlichkeit (Tempo, Glück). Je höher die Liga, desto stärker.
-- Rangliste jeden Montag, Kills sofort im Ticker, mit Glückwünschen an dich und untereinander.
+### 8.1 Rivalen
+- **4 Rivalen-Gilden pro Server**, aus einem Pool, mit fester Persönlichkeit (Tempo = `skill`, Glück = `luck`). Je höher die Liga, desto stärker.
+- Die Rivalen kämpfen nicht wirklich: An jedem Raid-Tag versucht jeder Rivale seinen nächsten Boss (Chance steigt Woche für Woche,
+  Zahlen in `src/data/rivals.ts`). Nach einem Kill geht es am selben Tag mit dem nächsten Boss weiter.
+- **Server First:** Der erste Kill eines Bosses auf dem Server. Legt die eigene Gilde einen Boss am selben Tag wie ein Rivale, zählt sie zuerst.
+- **Rangliste:** mehr verschiedene Bosse vor weniger, bei Gleichstand der frühere letzte neue Kill, dann die eigene Gilde.
+  Sie ist immer aktuell (nicht nur montags), damit jeder Kill sofort sichtbar wird.
+- Kills sofort im Ticker, mit Glückwünschen an dich und untereinander.
 - Pool: **Eisenfaust** (die Top Dogs, ehrgeizig, aber fair), **Die Kuchenkrieger** (gemütlich, Glückspilze),
   **Mondlicht** (beständig), **Nordwind** (sprunghaft), **Die Spätschicht** (stark am Wochenende), **Funkenflug** (junge Gilde, wird schnell besser).
 
@@ -457,3 +462,5 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   `hireApplicant` auf; `SAVE_VERSION = 4`. Messung `npm run messung:saison -- --bewerber` (Bot nimmt alle auf, bis 12 im Kader):
   Zwillinge Woche 2 Samstag 68 % Kill (ohne Bewerber 6 %), ab Woche 3 sicher. Nebelmotte Woche 3: 29 % (ohne 20 %), Woche 4: 84 %.
   Verschenkte Kisten Woche 5: 4 % (ohne 55 %), Woche 6: 12 % (ohne 75 %). Der Knick in Woche 4 ist damit vorerst aufgefangen; Dungeon 3 ist nicht mehr dringend.
+- **2026-12-10: Rivalen (Etappe 3 der Bronze-Saison).** Abschnitt 8.1 festgelegt: ausgewürfelter Fortschritt je Raid-Tag, Server First, immer aktuelle Rangliste.
+  Bronze-Tempo: erster Boss ab Woche 2, zweiter ab Woche 3. Stärkt den Raid: Der Raid bekommt ein Rennen gegen andere Gilden.
