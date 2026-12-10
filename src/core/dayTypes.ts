@@ -1,7 +1,7 @@
 // Typen für den Tag-Ablauf: Gruppe, Tagesbericht, Kiste (KONZEPT.md, Abschnitte 2, 3.2 und 5.2).
 // Werden über src/core/types.ts mit angeboten, damit alle Typen an einem Ort importiert werden können.
 
-import type { DungeonRunResult, Item, Weekday } from './types';
+import type { DungeonRunResult, Item, RaidDayResult, Weekday } from './types';
 
 // Warum eine Gruppe nicht erlaubt ist (für die Oberfläche).
 // size = nicht genau 5 Helden, unknownHero = Held nicht im Kader, duplicate = Held doppelt,
@@ -15,7 +15,7 @@ export interface GroupAssignment {
 }
 
 // Was ein Held an diesem Tag gemacht hat.
-export type DayTask = 'dungeon' | 'training';
+export type DayTask = 'dungeon' | 'raid' | 'training';
 
 // Das Tagesergebnis eines Helden.
 export interface HeroDayResult {
@@ -42,6 +42,7 @@ export interface DayReport {
   week: number;
   dungeonRun: DungeonRunResult | undefined;  // undefined: kein Dungeon (keine Gruppe oder Wochenende)
   chest: ChestResult | undefined;
+  raid: RaidDayResult | undefined;           // undefined: kein Raid-Tag
   heroes: HeroDayResult[];          // jeder Held des Kaders, in Kader-Reihenfolge
   seasonOver: boolean;              // true, wenn nach diesem Tag die Saison vorbei ist
 }

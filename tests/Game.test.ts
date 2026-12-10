@@ -102,18 +102,23 @@ describe('Game.endDay an einem Dungeon-Tag', () => {
 });
 
 describe('Game.endDay am Wochenende', () => {
-  it('Samstag und Sonntag gibt es noch keinen Dungeon (Raid folgt), alle trainieren', () => {
+  it('Samstag ist Raid statt Dungeon: keine Kiste, die eigenen Helden kämpfen im Raid', () => {
     const game = Game.newSeason(6);
     game.setGroup(GROUP);
     for (let day = 1; day <= 5; day++) game.endDay();
-    for (const weekday of ['saturday', 'sunday']) {
-      const report = game.endDay();
-      expect(report.weekday).toBe(weekday);
-      expect(report.dungeonRun).toBeUndefined();
-      expect(report.chest).toBeUndefined();
-      expect(report.heroes.every((hero) => hero.task === 'training')).toBe(true);
-    }
-    expect(game.getDay()).toBe(8);
+    const report = game.endDay();
+    expect(report.weekday).toBe('saturday');
+    expect(report.dungeonRun).toBeUndefined();
+    expect(report.chest).toBeUndefined();
+    expect(report.raid?.attempts).toHaveLength(1);
+    expect(report.heroes.every((hero) => hero.task === 'raid')).toBe(true);
+    expect(game.getDay()).toBe(7);
+  });
+
+  it('an Dungeon-Tagen gibt es keinen Raid', () => {
+    const game = Game.newSeason(6);
+    game.setGroup(GROUP);
+    expect(game.endDay().raid).toBeUndefined();
   });
 });
 
@@ -122,7 +127,10 @@ describe('Saison', () => {
     const game = Game.newSeason(7);
     game.setGroup(GROUP);
     let last = game.endDay();
-    while (!game.isSeasonOver()) last = game.endDay();
+    while (!game.isSeasonOver()) {
+      if (game.getPendingRaidLoot() !== undefined) game.chooseRaidLoot(0);
+      last = game.endDay();
+    }
     expect(last.day).toBe(42);
     expect(last.seasonOver).toBe(true);
     expect(() => game.endDay()).toThrow();

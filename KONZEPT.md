@@ -161,6 +161,14 @@ Bosse sind **Prüfungen, keine Bösewichte**: Nach dem Sieg gibt es einen Handsc
   - **Alles rein:** +20 % eigener Schaden, +20 % erhaltener Schaden
   - **Boss-eigene Taktik:** erst nach einem Wipe sichtbar, entschärft eine Mechanik dieses Bosses
 
+- **So läuft ein Raid-Tag in Version 1 (gebaut):**
+  - Die Aufstellung ist automatisch: je Rolle die eigenen Helden mit dem höchsten Item-Level (2 Tanks, 2 Heiler, 6 Schaden), freie Plätze füllen Gäste auf dem Durchschnitts-Level, der Rest sitzt auf der Bank und trainiert.
+  - Vor „Tag beenden“ wählt man die Taktik für den nächsten Boss (oder keine). Sie gilt für den ersten Boss des Tages.
+  - Nach einem Kill muss erst die Beute „1 aus 3“ vergeben werden, dann geht der Tag weiter. Die Raid-Beute hat Grund-Item-Level 8 (Moosgrotte: 5), dazu der Zuschlag der Seltenheit.
+  - EP: 200 für jeden eigenen Helden im Raid, +100 je gelegtem Boss. Gäste bekommen nichts.
+  - Solange es nur Boss 1 gibt, ist der Sonntag nach einem Kill am Samstag ein Trainingstag.
+  - Gemessen (`npm run messung:saison`, ohne Taktik): Woche 1 Wipe bei 79 %, Woche 2 Wipe bei 40 %, Woche 3 Kill zu 95 %, Woche 4 nur 79 %. **Offen:** der Knick in Woche 4 und dass ab Woche 3 fast die Hälfte der Dungeon-Kisten verschenkt wird.
+
 ### 7.2 Raid in Version 1: „Die Wolkenzitadelle“ (Boss 1 geprüft, 2–6 Entwurf)
 | # | Boss | Prüft | Boss-eigene Taktik |
 |---|---|---|---|
