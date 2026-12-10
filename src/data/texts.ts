@@ -108,6 +108,13 @@ export const TEXTS = {
     cardNobody: 'Für niemanden ein Upgrade',
     choose: 'Nehmen',
   },
+  seasonEnd: {
+    title: 'Die Saison ist vorbei!',
+    oma: 'OmaGerda: Was für eine schöne Saison, ihr Lieben. Ich bin stolz auf euch 🍪',
+    raidKilled: 'Die Sturmzwillinge liegen! Die ganze Gilde jubelt 🎉',
+    raidBest: 'Die Sturmzwillinge stehen noch. Bester Versuch: noch {percent} % übrig.',
+    heroes: 'So stark ist eure Gilde geworden:',
+  },
   battle: {
     dungeonTitle: '{dungeon} · Kampf {number} von {total}',
     raidTitle: '{raid} · {boss}',
