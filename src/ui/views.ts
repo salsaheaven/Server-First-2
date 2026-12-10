@@ -1,10 +1,12 @@
 // Ansichten für die Oberfläche: macht aus Spiel-Objekten einfache Daten zum Anzeigen.
 // Die Bildschirme bekommen nur diese Daten und können den Spielzustand so nie aus Versehen verändern.
 
+import type { Applicant } from '../core/applicantTypes';
 import type { ClassId, HeroRarityId, Role } from '../core/types';
 import { DUNGEONS } from '../data/dungeons';
 import { WOLKENZITADELLE } from '../data/raids';
 import { TEXTS } from '../data/texts';
+import { createHeroFromApplicant } from '../systems/Applicants';
 import type { Hero } from '../systems/Hero';
 
 // Was ein Bildschirm über einen Helden wissen muss.
@@ -43,6 +45,11 @@ export function toHeroView(hero: Hero): HeroView {
     isMaxLevel: xpToNextLevel === 0,
     itemLevel: hero.getItemLevel(),
   };
+}
+
+// Baut die Ansicht eines Bewerbers: so, wie er als Held in den Kader käme (für HeroCard).
+export function toApplicantView(applicant: Applicant): HeroView {
+  return toHeroView(createHeroFromApplicant(applicant));
 }
 
 // Füllt die Platzhalter eines Textes, z.B. fillText('Tag {day}', { day: 3 }) → 'Tag 3'.
