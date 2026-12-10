@@ -10,6 +10,8 @@ import type { SceneSpeed } from '../scene/BattleScene';
 import type { RaidLootOffer } from '../systems/RaidLoot';
 import { getWeek, getWeekday, isRaidDay } from '../systems/Calendar';
 import { getDayBattle, type DayBattle } from './battleView';
+import { TEXTS } from '../data/texts';
+import { toKillLines, toRankingViews, type KillLineView, type RankingView } from './rivalViews';
 import { getRaidBossName, toApplicantView, toDungeonViews, toHeroView, type DungeonView, type HeroView } from './views';
 
 // Welcher Bildschirm gerade zu sehen ist.
@@ -53,6 +55,8 @@ class GameState {
   dungeons = $state.raw<DungeonView[]>([]);                      // alle Dungeons, offen oder noch gesperrt
   applicants = $state.raw<HeroView[]>([]);                       // Bewerber dieser Woche, so wie sie in den Kader kämen
   rosterFull = $state(false);                                    // voller Kader: niemand kann mehr aufgenommen werden
+  ranking = $state.raw<RankingView[]>([]);                       // Rangliste des Servers, immer aktuell
+  todayKills = $state.raw<KillLineView[]>([]);                   // erste Boss-Kills des zuletzt beendeten Tages (für den Ticker)
   lastReport = $state.raw<DayReport | undefined>(undefined);
   raidStatus = $state.raw<RaidStatus | undefined>(undefined);   // nächster Raid-Boss (undefined: diese Woche liegen alle)
   tacticId = $state<string | undefined>(undefined);              // gewählte Taktik für den nächsten Raid-Tag
@@ -102,6 +106,7 @@ class GameState {
     // Die gewählte Taktik zählt nur, wenn es sie beim nächsten Boss auch gibt.
     const tacticId = this.raidStatus?.tactics.some((tactic) => tactic.id === this.tacticId) === true ? this.tacticId : undefined;
     this.lastReport = this.game.endDay({ tacticId });
+    this.todayKills = toKillLines(this.lastReport.guildKills, this.game.getRanking(TEXTS.rivals.playerGuild));
     this.tacticId = undefined;
     this.lootPicks = [];
     this.dayBattle = getDayBattle(this.lastReport);
@@ -139,6 +144,7 @@ class GameState {
   newSeason(): void {
     this.game = Game.newSeason(Date.now());
     this.lastReport = undefined;
+    this.todayKills = [];
     this.tacticId = undefined;
     this.lootPicks = [];
     this.dayBattle = undefined;
@@ -166,6 +172,7 @@ class GameState {
     this.dungeons = toDungeonViews(this.game.getUnlockedDungeonIds());
     this.applicants = this.game.getApplicants().map((applicant) => toApplicantView(applicant));
     this.rosterFull = this.game.isRosterFull();
+    this.ranking = toRankingViews(this.game.getRanking(TEXTS.rivals.playerGuild));
     this.raidStatus = this.game.getRaidStatus();
     const loot = this.game.getPendingRaidLoot();
     this.raidLoot = loot === undefined ? undefined : { ...loot, bossName: getRaidBossName(loot.bossId) };
