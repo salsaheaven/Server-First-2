@@ -1,12 +1,16 @@
-// Game: hält den ganzen Spielzustand einer Saison zusammen (Tag, Kader, Gruppe, Kisten-Pity, Zufall, offene Dungeons)
+// Game: hält den ganzen Spielzustand einer Saison zusammen (Tag, Kader, Gruppe, Kisten-Pity, Zufall, offene Dungeons, Bewerber)
 // und spielt mit endDay() einen Tag durch (KONZEPT.md, Abschnitte 2, 3.2 und 7): Mo–Fr Dungeon, Sa/So Raid.
 // Die Oberfläche ruft nur Methoden von Game auf und verändert den Zustand nie direkt.
 // Es gibt keine Spieluhr: Alles, was Zeit braucht, passiert in endDay().
 
 import type { ChestResult, DayChoices, DayReport, DungeonData, GroupAssignment, GroupProblem, HeroDayResult, RaidStatus } from './types';
 import { Random, type RandomSaveData } from './Random';
+import type { Applicant } from './applicantTypes';
+import { APPLICANT_RULES } from '../data/applicants';
 import { DUNGEONS } from '../data/dungeons';
 import { WOLKENZITADELLE } from '../data/raids';
+import { createHeroFromApplicant } from '../systems/Applicants';
+import { ApplicantPool, type ApplicantPoolSaveData } from '../systems/ApplicantPool';
 import { getWeek, getWeekday, isRaidDay, isSeasonOver } from '../systems/Calendar';
 import { playDungeonDay, playRaidDay, type DayContext } from '../systems/DayPlay';
 import { getUnlockedDungeons, isDungeonUnlocked } from '../systems/DungeonUnlock';
@@ -28,6 +32,7 @@ export interface GameSaveData {
   chestCount: number;   // so viele Kisten wurden schon geöffnet (für eindeutige Item-ids)
   raid: RaidSeasonSaveData;
   clearedDungeonIds: string[];   // Dungeons, deren Boss schon einmal gelegt wurde
+  applicants: ApplicantPoolSaveData;   // Bewerber dieser Woche, die noch nicht aufgenommen sind
 }
 
 // Der Zustand, aus dem ein Game besteht (gebündelt, damit der Konstruktor kurz bleibt).
@@ -40,6 +45,7 @@ interface GameState {
   chestCount: number;
   raid: RaidSeason;
   clearedDungeonIds: string[];
+  applicants: ApplicantPool;
 }
 
 
@@ -50,9 +56,9 @@ export class Game {
     this.state = state;
   }
 
-  // Startet eine neue Saison an Tag 1 mit der Startgruppe. Noch ist keine Gruppe aufgestellt.
+  // Startet eine neue Saison an Tag 1 mit der Startgruppe und den ersten Bewerbern. Noch ist keine Gruppe aufgestellt.
   static newSeason(seed: number): Game {
-    return new Game({
+    const game = new Game({
       day: 1,
       heroes: createStartGroup(),
       group: undefined,
@@ -61,7 +67,10 @@ export class Game {
       chestCount: 0,
       raid: RaidSeason.start(WOLKENZITADELLE),
       clearedDungeonIds: [],
+      applicants: ApplicantPool.empty(),
     });
+    game.state.applicants.rollWeek(game.state.random, 1, game.state.heroes);
+    return game;
   }
 
   // Der aktuelle Tag (der Tag, der als Nächstes beendet wird).
@@ -88,6 +97,26 @@ export class Game {
   // Der erste ist immer offen, jeder weitere, sobald der Boss des vorigen einmal gelegt ist.
   getUnlockedDungeonIds(): string[] {
     return getUnlockedDungeons(DUNGEONS, this.state.clearedDungeonIds).map((dungeon) => dungeon.id);
+  }
+
+  // Die Bewerber dieser Woche (KONZEPT.md, Abschnitt 3.3). Nicht genommene gehen am Sonntag.
+  getApplicants(): readonly Applicant[] {
+    return this.state.applicants.getAll();
+  }
+
+  // Ist der Kader voll? Dann kann niemand mehr aufgenommen werden.
+  isRosterFull(): boolean {
+    return this.state.heroes.length >= APPLICANT_RULES.maxRoster;
+  }
+
+  // Nimmt einen Bewerber in den Kader auf (hinten angehängt). Ein voller Kader oder eine
+  // unbekannte id ist ein Programmierfehler: Die Oberfläche bietet das dann nicht an.
+  hireApplicant(applicantId: string): void {
+    const applicant = this.isRosterFull() ? undefined : this.state.applicants.take(applicantId);
+    if (applicant === undefined) {
+      throw new Error(`Game: Bewerber "${applicantId}" kann nicht aufgenommen werden.`);
+    }
+    this.state.heroes.push(createHeroFromApplicant(applicant));
   }
 
   // Prüft eine Gruppe, ohne sie aufzustellen (für die Oberfläche). Ein noch gesperrter Dungeon ist nicht erlaubt.
@@ -160,9 +189,10 @@ export class Game {
     const unlockedDungeonId = this.getUnlockedDungeonIds().find((id) => !unlockedBefore.includes(id));
 
     this.state.day += 1;
-    // Am Montag stehen die gelegten Raid-Bosse wieder auf.
+    // Am Montag stehen die gelegten Raid-Bosse wieder auf, und neue Bewerber ersetzen die alten.
     if (!this.isSeasonOver() && getWeekday(this.state.day) === 'monday') {
       this.state.raid.startNewWeek();
+      this.state.applicants.rollWeek(this.state.random, getWeek(this.state.day), this.state.heroes);
     }
     return {
       day, weekday: getWeekday(day), week: getWeek(day),
@@ -192,6 +222,7 @@ export class Game {
       chestCount: this.state.chestCount,
       raid: this.state.raid.toSaveData(),
       clearedDungeonIds: [...this.state.clearedDungeonIds],
+      applicants: this.state.applicants.toSaveData(),
     };
     const group = this.getGroup();
     if (group !== undefined) data.group = group;
@@ -209,6 +240,7 @@ export class Game {
       chestCount: data.chestCount,
       raid: RaidSeason.fromSaveData(WOLKENZITADELLE, data.raid),
       clearedDungeonIds: [...data.clearedDungeonIds],
+      applicants: ApplicantPool.fromSaveData(data.applicants),
     });
   }
 }
