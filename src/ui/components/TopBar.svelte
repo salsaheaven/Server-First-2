@@ -91,6 +91,12 @@
     min-width: 0;
   }
 
+  /* Der Tag bleibt in einer Zeile, auch mit der breiteren Pixel-Schrift bei 390 px. */
+  .top-bar strong {
+    white-space: nowrap;
+    font-size: 15px;
+  }
+
   .meta {
     display: flex;
     align-items: center;
