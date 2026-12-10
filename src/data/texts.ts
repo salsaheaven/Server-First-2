@@ -66,6 +66,14 @@ export const TEXTS = {
     show: 'Zeigen',
     hide: 'Verbergen',
   },
+  rivals: {
+    playerGuild: 'Deine Gilde',
+    rankingTitle: 'Rangliste des Servers',
+    progress: '{count} von {max} Bossen',
+    tickerTitle: 'Auf dem Server',
+    kill: '{guild} hat {boss} gelegt!',
+    serverFirst: 'Server First!',
+  },
   dayEnd: {
     title: 'Tagesabschluss',
     dungeonUnlocked: 'Neuer Dungeon offen: {dungeon}!',
