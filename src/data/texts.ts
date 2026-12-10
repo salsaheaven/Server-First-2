@@ -116,5 +116,10 @@ export const TEXTS = {
     speed: '{speed}x',
     skip: 'Überspringen',
     next: 'Weiter',
+    hints: {
+      counters: 'Woran es lag: Zu viele Mechaniken haben getroffen. Wer unterbrechen kann, sollte mitkommen.',
+      close: 'Woran es lag: Ganz knapp! Ein, zwei Level mehr, und es klappt.',
+      stronger: 'Woran es lag: Noch zu stark für uns. Mehr Level und Item-Level helfen.',
+    },
   },
 } as const;

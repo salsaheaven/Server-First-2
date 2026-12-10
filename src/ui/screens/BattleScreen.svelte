@@ -7,6 +7,7 @@
   import { SCENE_SPEEDS } from '../../data/scene';
   import { TEXTS } from '../../data/texts';
   import { BattleScene, type SceneSpeed } from '../../scene/BattleScene';
+  import { getBattleHint } from '../../systems/BattleHint';
   import { buildSceneData } from '../battleView';
   import { gameState } from '../gameState.svelte';
   import { playSound } from '../sound';
@@ -17,6 +18,10 @@
 
   let host = $state<HTMLDivElement | undefined>(undefined);
   let finished = $state(false);
+
+  // Der Tipp „Woran es lag“ erscheint erst, wenn die Szene vorbei ist (nach einem Sieg gibt es keinen).
+  const battleHint = $derived(finished && dayBattle ? getBattleHint(dayBattle.battle) : undefined);
+
   let scene: BattleScene | undefined;
   let leaving = false;   // wurde der Bildschirm schon verlassen, bevor die Szene fertig aufgebaut war?
   let soundPlayed = false;   // der Klang kommt nur einmal, egal ob abgespielt oder übersprungen
@@ -86,6 +91,9 @@
         <p class="result won">{TEXTS.battle.won}</p>
       {:else}
         <p class="result">{fillText(TEXTS.battle.lost, { percent: dayBattle.battle.bossHealthPercent })}</p>
+      {/if}
+      {#if battleHint}
+        <p class="hint card">{TEXTS.battle.hints[battleHint]}</p>
       {/if}
     {/if}
     <button class="next" onclick={() => gameState.finishBattle()}>{TEXTS.battle.next}</button>
@@ -165,5 +173,12 @@
 
   .result.won {
     color: var(--green);
+  }
+
+  .hint {
+    margin: 0;
+    border-left: 4px solid var(--sun);
+    font-weight: 400;
+    color: var(--text);
   }
 </style>
