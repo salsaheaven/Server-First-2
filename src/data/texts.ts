@@ -62,6 +62,9 @@ export const TEXTS = {
     roster: 'Kader: {count} von {max}',
     full: 'Der Kader ist voll.',
     none: 'Diese Woche sind keine Bewerber mehr da. Am Montag kommen neue.',
+    waiting: '{count} Bewerber warten',
+    show: 'Zeigen',
+    hide: 'Verbergen',
   },
   dayEnd: {
     title: 'Tagesabschluss',
