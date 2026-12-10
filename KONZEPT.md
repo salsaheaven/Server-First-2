@@ -469,3 +469,6 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Messung `npm run messung:saison` (200 Saisons, Bot ohne Taktik): ohne Bewerber Platz 1 in 51 %, Server First Zwillinge 31 %, Nebelmotte 51 %;
   mit Bewerbern Platz 1 in 59 %, Server First Zwillinge 74 %, Nebelmotte 59 %. Erster Kill auf dem Server im Schnitt Woche 2,1 bzw. 3,2.
   Bronze ist damit gewinnbar, aber nicht sicher.
+- **2026-12-10: Bronze-Saison, alle drei Etappen fertig.** Mehr Inhalt (Flüsterwald, Mutter Nebelmotte, Dungeon-Wahl), Bewerber (Leiste zum Aufnehmen, einklappbar),
+  Rivalen (Rangliste im Raid-Bildschirm und am Saisonende, Server-Ticker im Tagesabschluss). **Offen:** Glückwünsche im Gilden-Chat nach Kills,
+  Chat reagiert auf Ereignisse, doppelter „Neue Saison“-Knopf, Dungeon 3, Stimmung (3.4).
