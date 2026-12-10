@@ -22,14 +22,38 @@
     playSound('click');
     gameState.endDay();
   }
+
+  // Zeigt die Kopfleiste noch den gerade beendeten Tag? Das ist der Fall, solange
+  // Szene, Beute oder Tagesabschluss zu sehen sind und ein Tagesbericht vorliegt.
+  // Tag, Wochentag, Woche und das Abzeichen „Raid-Tag“ kommen dann aus dem Bericht.
+  const shown = $derived.by(() => {
+    const report = gameState.lastReport;
+    const finished =
+      report !== undefined &&
+      (gameState.screen === 'battle' || gameState.screen === 'raidLoot' || gameState.screen === 'dayEnd');
+    if (finished) {
+      return {
+        day: report.day,
+        weekday: report.weekday,
+        week: report.week,
+        raidDay: report.weekday === 'saturday' || report.weekday === 'sunday',
+      };
+    }
+    return {
+      day: gameState.day,
+      weekday: gameState.weekday,
+      week: gameState.week,
+      raidDay: gameState.raidDay,
+    };
+  });
 </script>
 
 <header class="card top-bar">
   <div class="info">
-    <strong>{fillText(TEXTS.topBar.day, { day: gameState.day })} · {TEXTS.weekdays[gameState.weekday]}</strong>
+    <strong>{fillText(TEXTS.topBar.day, { day: shown.day })} · {TEXTS.weekdays[shown.weekday]}</strong>
     <div class="meta">
-      <span class="soft">{fillText(TEXTS.topBar.week, { week: gameState.week })}</span>
-      {#if gameState.raidDay}
+      <span class="soft">{fillText(TEXTS.topBar.week, { week: shown.week })}</span>
+      {#if shown.raidDay}
         <span class="badge">{TEXTS.topBar.raidDay}</span>
       {/if}
     </div>
