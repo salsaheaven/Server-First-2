@@ -5,7 +5,23 @@
 <script lang="ts">
   import { TEXTS } from '../../data/texts';
   import { gameState } from '../gameState.svelte';
+  import { isMuted, playSound, setMuted } from '../sound';
   import { fillText } from '../views';
+
+  // Ist der Ton gerade aus? Der Startwert kommt aus dem gespeicherten Zustand.
+  let muted = $state(isMuted());
+
+  // Schaltet den Ton um und merkt sich die Einstellung im Browser.
+  function toggleSound(): void {
+    muted = !muted;
+    setMuted(muted);
+  }
+
+  // Leiser Klick, dann den Tag beenden.
+  function endDay(): void {
+    playSound('click');
+    gameState.endDay();
+  }
 </script>
 
 <header class="card top-bar">
@@ -25,7 +41,14 @@
       <button class="new-season" onclick={() => gameState.newSeason()}>{TEXTS.app.newSeason}</button>
     </div>
   {:else}
-    <button class="end-day" disabled={gameState.raidLoot !== undefined || gameState.screen === 'battle'} onclick={() => gameState.endDay()}>{TEXTS.topBar.endDay}</button>
+    <div class="actions">
+      <button
+        class="sound"
+        aria-label={muted ? TEXTS.topBar.soundOn : TEXTS.topBar.soundOff}
+        onclick={toggleSound}
+      >{muted ? '🔇' : '🔊'}</button>
+      <button class="end-day" disabled={gameState.raidLoot !== undefined || gameState.screen === 'battle'} onclick={endDay}>{TEXTS.topBar.endDay}</button>
+    </div>
   {/if}
 </header>
 
@@ -85,8 +108,27 @@
     cursor: pointer;
   }
 
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .end-day {
     background: var(--green);
+  }
+
+  /* Kleiner runder Ton-Knopf, mindestens 44 × 44 px zum guten Antippen. */
+  .sound {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    border: 2px solid var(--wood);
+    box-shadow: none;
+    font-size: 20px;
   }
 
   /* Gesperrt, solange Raid-Beute wartet. */

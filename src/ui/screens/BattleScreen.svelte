@@ -9,6 +9,7 @@
   import { BattleScene, type SceneSpeed } from '../../scene/BattleScene';
   import { buildSceneData } from '../battleView';
   import { gameState } from '../gameState.svelte';
+  import { playSound } from '../sound';
   import { fillText } from '../views';
 
   // Der Kampf steht fest, solange dieser Bildschirm zu sehen ist.
@@ -18,6 +19,19 @@
   let finished = $state(false);
   let scene: BattleScene | undefined;
   let leaving = false;   // wurde der Bildschirm schon verlassen, bevor die Szene fertig aufgebaut war?
+  let soundPlayed = false;   // der Klang kommt nur einmal, egal ob abgespielt oder übersprungen
+
+  // Spielt am Ende der Szene den passenden Raid-Klang. Bei Dungeon-Kämpfen bleibt es still.
+  function playEndSound(): void {
+    if (soundPlayed) {
+      return;
+    }
+    soundPlayed = true;
+    if (gameState.lastReport?.raid === undefined || dayBattle === undefined) {
+      return;
+    }
+    playSound(dayBattle.battle.won ? 'kill' : 'wipe');
+  }
 
   // Baut die Szene auf und spielt sie ab.
   onMount(async () => {
@@ -35,6 +49,7 @@
     scene.setSpeed(gameState.battleSpeed);
     await scene.play();
     finished = true;
+    playEndSound();
   });
 
   // Räumt die Szene weg, wenn der Bildschirm verlassen wird.
@@ -54,6 +69,7 @@
   function skip(): void {
     scene?.skipToEnd();
     finished = true;
+    playEndSound();
   }
 </script>
 
