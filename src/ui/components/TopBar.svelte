@@ -136,10 +136,12 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   .end-day {
     background: var(--green);
+    white-space: nowrap;
   }
 
   /* Kleiner runder Ton-Knopf, mindestens 44 × 44 px zum guten Antippen. */
@@ -163,5 +165,6 @@
 
   .new-season {
     background: var(--wood);
+    white-space: nowrap;
   }
 </style>
