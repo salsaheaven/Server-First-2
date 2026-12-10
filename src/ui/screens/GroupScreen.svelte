@@ -4,6 +4,7 @@
 <script lang="ts">
   import { DUNGEONS } from '../../data/dungeons';
   import { TEXTS } from '../../data/texts';
+  import ChatPanel from '../components/ChatPanel.svelte';
   import HeroCard from '../components/HeroCard.svelte';
   import { gameState } from '../gameState.svelte';
   import { fillText } from '../views';
@@ -70,6 +71,7 @@
 </script>
 
 <section class="group-screen">
+  <ChatPanel />
   <h2>{fillText(TEXTS.group.title, { dungeon: dungeon.name })}</h2>
   <p class="selected">{fillText(TEXTS.group.selected, { count: selectedIds.length })}</p>
 
