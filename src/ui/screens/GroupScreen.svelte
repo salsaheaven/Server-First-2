@@ -3,6 +3,7 @@
      Die Auswahl ist eigener Zustand des Bildschirms; der Spielzustand wird nur über gameState geändert. -->
 <script lang="ts">
   import { DUNGEONS } from '../../data/dungeons';
+  import { GROUP_ROLES } from '../../data/heroes';
   import { TEXTS } from '../../data/texts';
   import ChatPanel from '../components/ChatPanel.svelte';
   import HeroCard from '../components/HeroCard.svelte';
@@ -20,14 +21,17 @@
   }
   const dungeon = firstDungeon();
 
+  // Die Gruppengröße kommt aus den Daten (1 Tank, 1 Heiler, 3 Schaden).
+  const groupSize = GROUP_ROLES.tank + GROUP_ROLES.healer + GROUP_ROLES.damage;
+
   // Auswahl des Bildschirms: beim Öffnen die Helden der aufgestellten Gruppe, sonst leer.
   let selectedIds = $state<string[]>(gameState.group?.heroIds ?? []);
 
   // Die Auswahl als Gruppe, wie sie an checkGroup und setGroup geht.
   const assignment = $derived({ heroIds: selectedIds, dungeonId: dungeon.id });
 
-  // Erst ab 5 Helden prüfen; darunter steht der allgemeine Hinweis.
-  const problem = $derived(selectedIds.length >= 5 ? gameState.checkGroup(assignment) : undefined);
+  // Erst ab voller Gruppengröße prüfen; darunter steht der allgemeine Hinweis.
+  const problem = $derived(selectedIds.length >= groupSize ? gameState.checkGroup(assignment) : undefined);
 
   // Zwei Listen enthalten dieselben Helden (Reihenfolge egal)?
   function sameHeroes(a: string[], b: string[]): boolean {
@@ -44,7 +48,7 @@
   );
 
   // „Gruppe aufstellen“ ist nur aktiv, wenn die Auswahl gültig und noch nicht aufgestellt ist.
-  const canConfirm = $derived(problem === undefined && selectedIds.length === 5 && !alreadySet);
+  const canConfirm = $derived(problem === undefined && selectedIds.length === groupSize && !alreadySet);
 
   // Nimmt einen Helden in die Auswahl auf oder wieder heraus.
   function toggle(heroId: string): void {
@@ -75,7 +79,7 @@
   <h2>{fillText(TEXTS.group.title, { dungeon: dungeon.name })}</h2>
   <p class="selected">{fillText(TEXTS.group.selected, { count: selectedIds.length })}</p>
 
-  {#if selectedIds.length < 5}
+  {#if selectedIds.length < groupSize}
     <p class="hint">{TEXTS.group.hint}</p>
   {:else if problem !== undefined}
     <p class="problem">{TEXTS.group.problems[problem]}</p>
