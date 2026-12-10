@@ -40,10 +40,12 @@ Alle Zahlen sind **Startwerte**; sie stehen später in `src/data/` und werden mi
 - **Kader:** Start mit 5 Helden, höchstens **12**.
 - **Tagesaufgabe:** Dungeon (in einer Gruppe) oder **Training** (automatisch für alle ohne Gruppe, ca. 30 % der Dungeon-EP). Am Wochenende ist der Raid die einzige Aufgabe.
 
-### 3.3 Bewerber (Entwurf)
-- Jeden **Montag** erscheinen 3 Bewerber (zufällige Klasse aus den freigeschalteten, Seltenheit nach Gildenlevel).
+### 3.3 Bewerber
+- Jeden **Montag** erscheinen 3 Bewerber (zufällige Klasse aus allen 8, Seltenheit nach Woche: anfangs grün/blau, ab Woche 3 auch lila, ab Woche 5 selten orange).
 - Aufnehmen kostet nichts, solange der Kader unter 12 ist. Nicht genommene Bewerber gehen am Sonntag.
-- Neue Helden starten auf dem Level des schwächsten Helden im Kader minus 2 (sie holen schnell auf).
+- Neue Helden starten auf dem Level des schwächsten Helden im Kader minus 2 und bringen grüne Ausrüstung mit,
+  2 Item-Level unter dem schwächsten Helden (sie holen schnell auf, weil Kisten an das größte Upgrade gehen).
+- Zahlen und Namen in `src/data/applicants.ts`.
 
 ### 3.4 Stimmung
 - Ein **Gesicht mit 3 Stufen** (😊 😐 😢), keine sichtbare Zahl.
@@ -448,3 +450,6 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
     Woche 4: etwa 80 %, ab Woche 5: 90 % und mehr.
   - Ein Raid-Tag kann jetzt zwei Kills bringen; die Beute wird nacheinander vergeben (Tests in `RaidDay.test.ts` und `Game.test.ts` darauf angepasst).
   - **Offen:** Ab Woche 4 wird wieder mehr als die Hälfte der Kisten verschenkt (Dungeon 3 fehlt noch). Freischalten der Dungeons kommt mit Ticket #79 und dem Einbau danach.
+- **2026-12-10: Bewerber (Etappe 2 der Bronze-Saison).** Abschnitt 3.3 festgelegt. Ein „Gildenlevel“ gibt es noch nicht, deshalb hängt die Seltenheit an der Woche.
+  Bewerber bringen grüne Ausrüstung mit (Item-Level des schwächsten Helden minus 2), damit sie im Raid sofort besser sind als Gäste
+  (die haben nur 70 % Stärke und keine Konter). Das stärkt den Raid (eigene Konter statt Gäste) und fängt verschenkte Kisten auf.
