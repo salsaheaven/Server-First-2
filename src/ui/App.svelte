@@ -8,6 +8,7 @@
   import GroupScreen from './screens/GroupScreen.svelte';
   import RaidLootScreen from './screens/RaidLootScreen.svelte';
   import RaidScreen from './screens/RaidScreen.svelte';
+  import SeasonEndScreen from './screens/SeasonEndScreen.svelte';
 </script>
 
 <main>
@@ -18,6 +19,8 @@
     <DayEndScreen />
   {:else if gameState.screen === 'raidLoot'}
     <RaidLootScreen />
+  {:else if gameState.seasonOver && gameState.screen === 'group'}
+    <SeasonEndScreen />
   {:else if gameState.raidDay}
     <RaidScreen />
   {:else}

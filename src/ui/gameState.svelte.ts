@@ -146,9 +146,9 @@ class GameState {
   private refresh(): void {
     this.heroes = this.game.getHeroes().map((hero) => toHeroView(hero));
     this.seasonOver = this.game.isSeasonOver();
-    this.day = this.game.getDay();
     // Nach dem letzten Tag gibt es keinen Wochentag mehr: dann den letzten Tag anzeigen.
-    const shownDay = this.seasonOver ? this.day - 1 : this.day;
+    const shownDay = this.seasonOver ? this.game.getDay() - 1 : this.game.getDay();
+    this.day = shownDay;
     this.weekday = getWeekday(shownDay);
     this.week = getWeek(shownDay);
     this.raidDay = isRaidDay(shownDay);
