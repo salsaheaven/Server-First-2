@@ -1,7 +1,9 @@
 <!-- HeroCard: eine Karte mit einem Helden: Klasse, Name, Level, Item-Level und EP-Balken.
-     Der Rand leuchtet in der Seltenheit des Helden. Mit onclick wird die Karte antippbar (z.B. zum Auswählen). -->
+     Der Rand leuchtet in der Seltenheit des Helden. Antippen öffnet den Steckbrief (HeroSheet).
+     Mit onclick tippt man stattdessen zum Auswählen; der Steckbrief öffnet sich dann über das kleine ⓘ. -->
 <script lang="ts">
   import { TEXTS } from '../../data/texts';
+  import { gameState } from '../gameState.svelte';
   import { fillText, type HeroView } from '../views';
   import XpBar from './XpBar.svelte';
 
@@ -16,6 +18,12 @@
   const xpLabel = $derived(
     hero.isMaxLevel ? TEXTS.hero.maxLevel : fillText(TEXTS.hero.xp, { xp: hero.xp, max: hero.xpToNextLevel }),
   );
+  const infoLabel = $derived(fillText(TEXTS.heroSheet.info, { name: hero.name }));
+
+  // Öffnet den Steckbrief dieses Helden.
+  function openSheet(): void {
+    gameState.openHeroSheet(hero.id);
+  }
 </script>
 
 {#snippet content()}
@@ -34,13 +42,16 @@
 {/snippet}
 
 {#if onclick}
-  <button class="hero-card" class:selected style:--rarity="var(--rarity-{hero.rarity})" {onclick} aria-pressed={selected}>
+  <div class="wrap">
+    <button class="hero-card with-info" class:selected style:--rarity="var(--rarity-{hero.rarity})" {onclick} aria-pressed={selected}>
+      {@render content()}
+    </button>
+    <button class="info" onclick={openSheet} aria-label={infoLabel}>ⓘ</button>
+  </div>
+{:else}
+  <button class="hero-card" style:--rarity="var(--rarity-{hero.rarity})" onclick={openSheet} aria-label={infoLabel}>
     {@render content()}
   </button>
-{:else}
-  <div class="hero-card" style:--rarity="var(--rarity-{hero.rarity})">
-    {@render content()}
-  </div>
 {/if}
 
 <style>
@@ -59,6 +70,27 @@
 
   button.hero-card {
     cursor: pointer;
+  }
+
+  .wrap {
+    position: relative;
+  }
+
+  /* Das kleine ⓘ sitzt oben rechts in der Karte; die Zahlen rücken dafür etwas nach links. */
+  .info {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--wood);
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--wood);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--shadow);
   }
 
   .selected {
@@ -87,6 +119,10 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
+  }
+
+  .with-info .numbers {
+    margin-right: 34px;
   }
 
   .item-level {

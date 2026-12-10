@@ -503,3 +503,6 @@ Seltenheiten, Kisten, Pity, Rivalen-Ticker, Logik getrennt von UI, Zahlen in `da
   Neu geplant: Beute selbst verteilen (5.2), Raid-Aufstellung und zwei Gruppen (3.2), Real Life mit Absagen und Wünschen (3.6, Idee des Produkt-Chefs),
   Level-Up-Wahl (3.1), Helden-Steckbrief zum Antippen (3.7, ebenfalls Wunsch des Produkt-Chefs). Die Stimmung bekommt eine Folge schon in der Saison (±5 % Kraft), damit Bank, Beute und Wünsche zählen.
   Absagen sind keine „Verletzungen“ (bewusst nicht im Spiel): Sie dauern nur einen Tag und sind lieb erzählt.
+- **2026-12-10: Helden-Steckbrief gebaut (3.7).** Jede Heldenkarte öffnet per Antippen den Steckbrief, beim Gruppe-Wählen über das ⓘ. Texte in `src/data/heroTexts.ts`:
+  ein Satz zu jeder der 24 Fähigkeiten, ein Lore-Text zu jedem der 35 Spielernamen (Bewerber über ihren Namen, Ersatztext für unbekannte Namen).
+  Noch nicht drin, weil die Systeme fehlen: Stimmung (3.4) im Kopf und gewählte Level-Up-Boni (3.1); bis dahin zeigt der Steckbrief nur die Stufen 5, 10, 15, 20.
